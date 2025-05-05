@@ -1,0 +1,50 @@
+.content-header div{
+    margin-bottom: 4px;
+}
+
+.content-header-title{
+    font-size: 2rem;
+    margin: 0;
+}
+
+.content-header{
+    padding-bottom: 1rem;
+}
+
+.content-header-3rd-line {
+    color: #ff4500;
+}
+
+.content-header-1st-line {
+    color: #8a8989;
+    font-size: 13px;
+}
+
+
+.content-header-6th-line{
+    color: #8a8989;
+}
+
+.comment-button {
+    padding: 7px;
+    border-radius: 5px;
+}
+
+.comment-section {
+    margin-top: 1rem;
+}
+
+.comment-first-line{
+    color:#8a8989;
+}
+
+.reply-btn{
+    padding: 0;
+    border: none;
+    background-color: white;
+    color: blue;
+}
+
+.reply-btn:hover{
+    cursor: pointer;
+}

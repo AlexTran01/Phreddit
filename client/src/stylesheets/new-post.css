@@ -1,0 +1,43 @@
+.new-post-page {
+  max-width: 600px;
+  margin: 0;
+}
+
+.new-post-page label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.new-post-page select,
+.new-post-page input,
+.new-post-page textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin-top: 0.25rem;
+}
+
+.new-post-page textarea {
+  height: 200px;
+}
+
+.error {
+  color: red;
+  font-size: 0.9rem;
+}
+
+.submit-post-btn {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background-color: #ebe9e9;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.submit-post-btn:hover {
+  background-color: #ff4500;
+  color: white;
+}

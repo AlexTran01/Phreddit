@@ -8,6 +8,7 @@ Clearly explain the steps required to install and configure necessary packages,
 for both the server and the client, and the sequence of steps required to get
 your application running.
 
+install react-router-dom: npm install react-router-dom
 
 In the sections below, list and describe each contribution briefly.
 

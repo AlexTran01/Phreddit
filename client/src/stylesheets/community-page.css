@@ -1,0 +1,88 @@
+  
+  .community-header-container {
+    padding: 1rem;
+    background-color: #f5f5f5; 
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 1rem;
+  }
+
+  .community-header-container h2 {
+    margin: 0.2rem 0;
+    font-size: 2rem;
+    color: #ff4500;
+  }
+  
+  .community-header-container p {
+    margin: 0.2rem 0;
+    font-size: 1rem;
+    color: #555;
+  }
+  
+  
+  .desc-created-and-sort {
+      display: flex;
+      justify-content: space-between; 
+      align-items: flex-start;        
+    }
+    
+    .desc-created p {
+      margin: 0.2rem 0;
+    }
+    
+
+  #post-list {
+    margin-top: 1rem;
+  }
+  
+  .post-item {
+    cursor: pointer;
+    margin-left: 20px;
+    border-bottom: 1px dotted #ccc;  
+  }
+  
+  .post-item:hover {
+    background-color: #f9f9f9;
+  }
+  
+  .post-topline {
+    font-size: 0.85rem;
+    color: #555;
+    margin-bottom: 0.25rem;
+  }
+  
+  .post-title {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 0.5rem;
+  }
+  
+  .post-flair {
+    display: inline-block;
+    background-color: #eee;
+    color: #333;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+  }
+  
+  .post-content-preview {
+    font-size: 1rem;
+    color: #333;
+    margin-bottom: 0.5rem;
+  }
+  
+  .post-stats {
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  #community-list button{
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 0.5rem 0;
+    padding-left: 10px;
+    border: none;
+    text-align: left;
+  }
