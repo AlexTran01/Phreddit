@@ -175,40 +175,32 @@ app.post("/createCommunity", authenticateJWT, async (req, res) => {
 });
 
 app.post("/signup", async (req, res) => {
+  console.log(req.body)
   try {
-    const { firstName, lastName, username, email, password } = req.body;
-    if (!firstName || !lastName || !username || !email || !password) {
+
+    const { firstName, lastName, username, password } = req.body;
+
+    if (!firstName || !lastName || !username || !password) {
       return res.status(400).json({ error: "All fields are required." });
     }
 
-<<<<<<< HEAD
-app.post("/signup", async function(req, res) {
-  const userInfo = req.body;
-  try{
-    
-
-  }catch(err){
-    console.log(err);
-  }
-})
-=======
     const passwordHash = await bcrypt.hash(password, 10);
 
     const newUser = await User.create({
-      firstName,
-      lastName,
-      username,
-      email,
-      passwordHash
+      firstName: firstName,
+      lastName: lastName,
+      username: username,
+      passwordHash: passwordHash,
     });
 
     return res
       .status(201)
       .json({ id: newUser._id, username: newUser.username });
+
   }  catch (err) {
     console.error("Signup error:", err);
     if (err.code === 11000) {
-      return res.status(409).json({ error: "Username or email already in use." });
+      return res.status(409).json({ error: "Email already in use." });
     }
 
     return res.status(500).json({ error: err.message });
@@ -244,7 +236,6 @@ app.post('/login', async (req, res) => {
     res.status(500).json({ error: 'Internal server error.' });
   }
 });
->>>>>>> 2976482cbd51791fa84ffde4219a54eef012db6e
 
 const server = app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}...`);
