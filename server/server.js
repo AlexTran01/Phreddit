@@ -167,7 +167,13 @@ app.post("/createCommunity", async function(req, res){
 })
 
 app.post("/signup", async function(req, res) {
-  res.send(req.body.fistName);
+  const userInfo = req.body;
+  try{
+    
+
+  }catch(err){
+    console.log(err);
+  }
 })
 
 const server = app.listen(PORT, () => {
