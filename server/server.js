@@ -1,17 +1,22 @@
 // Run this script to launch the server.
 // The server should run on localhost port 8000.
 // This is where you should start writing server-side code for this application.
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const bcrypt = require('bcrypt');
+const jwt    = require('jsonwebtoken');
+const authenticateJWT = require('./middleware/auth');
 
-const Post = require('./models/posts.js');
-const LinkFlair = require('./models/linkflairs.js');
-const Community = require('./models/communities.js');
-const Comment = require('./models/comments.js');
+const User = require('./models/user');
+const Community = require('./models/community');
+const Post = require('./models/post');
+const Comment = require('./models/comment');
+const LinkFlair = require('./models/linkflair');
 
 const app = express();
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 
 app.use(cors());
 app.use(express.json());
@@ -43,14 +48,15 @@ app.get("/home", async function (req, res) {
   }
 });
 
-app.post("/createPost", async function(req, res){
+app.post("/createPost", authenticateJWT, async function(req, res) {
   console.log("Post request at /createPost");
   const { postInfo, linkFlairContent } = req.body;
+  const userId = req.user.userId;
 
   const newPost = new Post({
     title: postInfo.title,
     content: postInfo.content,
-    postedBy: postInfo.postedBy,
+    postedBy: userId,
     postedDate: new Date(postInfo.postedDate),
     commentIDs: [],
     views: 0,
@@ -150,22 +156,32 @@ app.post("/createComment", async function(req, res){
   }
 })
 
-app.post("/createCommunity", async function(req, res){
-  const communityInfo = req.body;
-  
-  const newCommunity = new Community(communityInfo);
-  
-  try{
-    await newCommunity.save();
-    console.log("community saved");
-    return res.status(200).send(newCommunity.id);
-  } catch (e){
-    return res.status(500).send(e);
+app.post("/createCommunity", authenticateJWT, async (req, res) => {
+  try {
+    const { name, description, url } = req.body;
+
+    const community = await Community.create({
+      name,
+      description,
+      url,
+      creator: req.user.userId 
+    });
+
+    return res.status(201).json(community);
+  } catch (err) {
+    console.error('Error creating community:', err);
+    return res.status(400).json({ error: 'Error creating community' });
   }
-  
+});
 
-})
+app.post("/signup", async (req, res) => {
+  try {
+    const { firstName, lastName, username, email, password } = req.body;
+    if (!firstName || !lastName || !username || !email || !password) {
+      return res.status(400).json({ error: "All fields are required." });
+    }
 
+<<<<<<< HEAD
 app.post("/signup", async function(req, res) {
   const userInfo = req.body;
   try{
@@ -175,6 +191,60 @@ app.post("/signup", async function(req, res) {
     console.log(err);
   }
 })
+=======
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    const newUser = await User.create({
+      firstName,
+      lastName,
+      username,
+      email,
+      passwordHash
+    });
+
+    return res
+      .status(201)
+      .json({ id: newUser._id, username: newUser.username });
+  }  catch (err) {
+    console.error("Signup error:", err);
+    if (err.code === 11000) {
+      return res.status(409).json({ error: "Username or email already in use." });
+    }
+
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/login', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    if (!username || !password) {
+      return res.status(400).json({ error: 'Username and password required.' });
+    }
+
+    const user = await User.findOne({ username });
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid credentials.' });
+    }
+
+    const match = await bcrypt.compare(password, user.passwordHash);
+    if (!match) {
+      return res.status(401).json({ error: 'Invalid credentials.' });
+    }
+
+    const token = jwt.sign(
+      { userId: user._id, username: user.username },
+      process.env.JWT_SECRET,
+      { expiresIn: '12h' }
+    );
+
+    res.json({ token, username: user.username });
+  } catch (err) {
+    console.error('Login error:', err);
+    res.status(500).json({ error: 'Internal server error.' });
+  }
+});
+>>>>>>> 2976482cbd51791fa84ffde4219a54eef012db6e
 
 const server = app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}...`);
