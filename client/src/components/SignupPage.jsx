@@ -42,20 +42,19 @@ export default function SignUpPage(){
             const res = await axios.post('http://localhost:8000/signup', {
                 firstName: firstName,
                 lastName: lastName,
-                email: email,
+                username: email,
                 password: password
             });
-            
+            console.log("res",res);
             navigate("/",{state: { toastMessage: "User Created"}});
 
         }catch(err){
-            toast.error("error occurred");
+            console.log(err);
+            const errorMessage = err.response?.data?.error || "unkown error occurred";
+            toast.error(errorMessage);  
         }
 
     }
-
- 
-
     return(
         <>
             <div className="content-container">

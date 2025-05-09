@@ -13,8 +13,11 @@ import { PostPage } from './components/PostPage.jsx';
 import { CommentPage } from './components/CommentPage.jsx';
 import { CreateCommunityPage } from './components/CreateCommunityPage.jsx';
 import NewPostPage from './components/NewPostPage.jsx';
+import ProfilePage from './components/ProfilePage.jsx';
 
 function AppPage() {
+
+  const [user, setUser] = useState(null);
 
   const [posts, setPosts] = useState([]);
   const [comments, setComments] = useState([]);
@@ -30,21 +33,34 @@ function AppPage() {
   const [searchPosts,setSearchPosts] = useState([]);
   
   useEffect(() => {
-    axios.get('http://localhost:8000/home')
-    .then(res => {console.log(res.data);
+
+    //get data
+    axios.get('http://localhost:8000/appPage/home')
+    .then(res => {
+      // console.log(res.data);
       if(res.data){
         setPosts(res.data.posts);
         setComments(res.data.comments);
         setLinkFlairs(res.data.linkFlairs);
         setCommunities(res.data.communities);
+        console.log("general data is obtained")
       }
     })
     .catch(err => {console.log(err);});
+
+    //get user
+    axios.get('http://localhost:8000/appPage/me', {withCredentials:true})
+    .then(res => {console.log(res.data);setUser(res.data)})
+    .catch(err => console.log(err))
+
   },[]);
+
+  useEffect(()=>{renewData()},[currentView]);
 
   async function renewData(){
     try{
-      const res = await axios.get('http://localhost:8000/home')
+      console.log("renewData is called")
+      const res = await axios.get('http://localhost:8000/appPage/home')
       if(res.data){
         setPosts(res.data.posts);
         setComments(res.data.comments);
@@ -54,7 +70,6 @@ function AppPage() {
     }catch(e){
       console.log(e);
     }
-
   }
 
   function findPostbyID(pid){
@@ -63,7 +78,7 @@ function AppPage() {
 
   async function onPostClick(pid){
     const p = findPostbyID(pid); 
-    
+
     p.views += 1;
     try{
 
@@ -85,23 +100,29 @@ function AppPage() {
     setSearchValue("");
   }
   
+  // console.log(user);
 
   return (
     <>
       <Banner
         currentView={currentView} 
-        setCurrentView = {setCurrentView}
         searchValue = {searchValue}
-        setSearchValue={setSearchValue}
-        setSortedPosts={setSearchPosts}
         posts={posts}
         comments={comments}
+        user={user}
+        setSearchValue={setSearchValue}
+        setSortedPosts={setSearchPosts}
+        setCurrentView = {setCurrentView}
+        setUser={setUser}
+        renewData={renewData}
       />
+
       <div className="content-wrapper">
         <NavBar
           communities={communities}
           currentView={currentView}
           currentCommunityId={currentCommunityId}
+          user={user}
           onHomeClick={returnToHome}
           onCreateCommunityClick={() => setCurrentView('create-community')}
           onCommunityClick={id => {setCurrentCommunityId(id);console.log("communityId:", id); setCurrentView('community'); }}
@@ -185,7 +206,7 @@ function AppPage() {
             setCurrentView={setCurrentView}
             setCommentPost={setCommentPost}
             setComment={setComment}
-            onDone={async () => {await renewData(); setCurrentView("post");}}
+            onDone={() => {renewData(); setCurrentView("post");}}
             />
         )}
 
@@ -196,6 +217,16 @@ function AppPage() {
           setCommunities ={setCommunities} 
           setCurrentView ={setCurrentView} 
           setCurrentCommunityId ={setCurrentCommunityId}
+          />
+        )}
+
+        {/* profilePage */}
+        {currentView === "profile" && (
+          <ProfilePage 
+            user={user}
+            posts ={posts}
+            comments={comments}
+            communities={communities}
           />
         )}
 

@@ -11,11 +11,11 @@ const CommunitySchema = new Schema({
     type: String,
     default: ''
   },
-  url: {
-    type: String,
-    required: true,
-    unique: true
-  },
+  // url: {
+  //   type: String,
+  //   required: true,
+  //   unique: true
+  // },
   startDate: {
     type: Date,
     default: Date.now

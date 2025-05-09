@@ -8,7 +8,10 @@ Clearly explain the steps required to install and configure necessary packages,
 for both the server and the client, and the sequence of steps required to get
 your application running.
 
-install react-router-dom: npm install react-router-dom
+install react-router-dom: npm install react-router-dom inclient
+install navigate in client. 
+intstall dotenv  in server
+create JWT_SECRET using: node -e node -e "console.log(require('crypto').randomBytes(64).toString('hex'))". then put them in the env file
 
 In the sections below, list and describe each contribution briefly.
 

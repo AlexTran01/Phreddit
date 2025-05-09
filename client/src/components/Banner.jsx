@@ -1,15 +1,19 @@
 import '../stylesheets/banner.css';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
 
-export default function Banner({currentView, setCurrentView, searchValue, setSearchValue, setSortedPosts, posts, comments}){
+export default function Banner({currentView, setCurrentView, searchValue, setSearchValue, setSortedPosts, posts, comments, user, setUser, renewData}){
 
-    const buttonId = currentView !== "create-post" ? "create-post-btn": "create-post-btn-creation-view";
-    
+    const buttonId = currentView === "create-post" ? "create-post-btn-creation-view": "create-post-btn" ;
+    const navigate = useNavigate();
+
     function handleClick(){
         if (currentView ==="create-post") return;
         setCurrentView("create-post");
     }
 
-    function handleSeach(e){
+    function handleSeach(e) {
         if(e.key !== "Enter") return
 
         // find array of posts with matching keys
@@ -48,13 +52,29 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
         setCurrentView("search-page");
     }
 
+    async function handleLogOut() {
+        try{
+            const res = await axios.post("http://localhost:8000/appPage/logout",{}, {withCredentials: true});
+            setUser(null);
+            navigate('/');
+
+        } catch (err){
+            toast.error("unable to log out");
+        }
+    }
+
+    function handleProfileClick() {
+        setCurrentView("profile");
+    }
+
     return (
         <>
         <div id = "banner">
             <div className="banner-left">
                 <a id="site-title" href="/">phreddit</a>
             </div>
-
+            
+            <ToastContainer pauseOnHover={false} autoClose={2000} position="top-right"/>
             <div className="banner-center">
                 <input
                 id="search-box"
@@ -67,7 +87,16 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
             </div>
 
             <div className="banner-right">
-                <button id={buttonId} onClick={handleClick}>Create Post</button>
+                {user ? (<>
+                            <button id={buttonId} onClick={handleClick}>Create Post</button>
+                            <button id="log-out-button" onClick={handleLogOut}>Log out</button>
+                            <button className='button' id='profile-button' onClick={handleProfileClick}>{user.firstName}</button>
+                        </>)
+                      : (<>
+                            <button id="create-post-btn-guest-view">Create Post</button>
+                            <button className='button'id="log-out-button-guest-view">Log out</button>
+                            <button className='button' id='profile-button-guest-view'>guest</button>
+                      </>)}
             </div>
         </div>
 

@@ -17,7 +17,7 @@ export default function WelcomePage(){
         if (message) {
           toast.success(message);
         }
-    },[location]);
+    }, [location]);
 
     async function handleLogin() {
         //send to backend
@@ -28,26 +28,20 @@ export default function WelcomePage(){
 
         //send to backend:
         try{
-            const res = await axios.post("http://127.0.0.1:8000/");
-
-            // no user found or password is wrong 
-            if(res.status === "404"){
-                toast.error("Oops! Your username or password is incorrect.")
-                return;
-            }
-
-            //move to /appPage:
-            // navigate("/appPage");
+            const res = await axios.post("http://localhost:8000/login", {
+                username: username, 
+                password: password},
+                {
+                    withCredentials: true
+                });
+           
+            navigate("/appPage");
 
 
         }catch(e){
-            toast.error(e);
+            const errorMessage = e.response?.data?.error || "unkown error"
+            toast.error(errorMessage);
         }
-
-        
-
-        
-        //
     };
 
 

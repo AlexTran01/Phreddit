@@ -30,6 +30,10 @@ const CommentSchema = new Schema({
   commentedDate: {
     type: Date,
     default: Date.now
+  },
+  voteCount: {
+    type: Number,
+    default: 0
   }
 }, {
   timestamps: true 

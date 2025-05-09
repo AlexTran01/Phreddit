@@ -10,20 +10,20 @@ export function PostList({sortedPosts, onPostClick, comments, communities,linkFl
     }
 
     function getContentWithLink(str){
-            const ctArray = extractLink(str);
-            let result = "";
-            for(const ct of ctArray){
-                if(ct.type === "text"){
-                    result += ct.content;
-                }else if(ct.type === "link")
-                    result += ct.text;
-            }
-            return result;
+        const ctArray = extractLink(str);
+        let result = "";
+        for(const ct of ctArray){
+            if(ct.type === "text"){
+                result += ct.content;
+            }else if(ct.type === "link")
+                result += ct.text;
         }
+        return result;
+    }
     
 
     return(
-        <div id="post-list">
+        <div id="post-list" style={{overflowY:"auto"}}>
             {sortedPosts.map(post => (
                 <div
                 key={post.id}

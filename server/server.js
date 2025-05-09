@@ -7,6 +7,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const bcrypt = require('bcrypt');
 const jwt    = require('jsonwebtoken');
+const cookieParser = require('cookie-parser');
 const authenticateJWT = require('./middleware/auth');
 
 const User = require('./models/user');
@@ -18,34 +19,75 @@ const LinkFlair = require('./models/linkflair');
 const app = express();
 const PORT = process.env.PORT || 8000;
 
-app.use(cors());
+app.use(cors({
+  origin: 'http://localhost:3000',credentials: true             
+}));
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true}));
+
 
 mongoose.connect('mongodb://127.0.0.1:27017/phreddit')  
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error('MongoDB connection error: ', err));
 
-app.get("/home", async function (req, res) {
-  console.log("Get request received at '/home'");
-  
+app.get("/appPage/home", async function (req, res) {
+  console.log("/appPageHome/home is called")
   try{
-    const ps = await Post.find();
-    const lks = await LinkFlair.find();
-    const comus = await Community.find();
-    const comes = await Comment.find();
+    const posts = await Post.find();
+    const links = await LinkFlair.find();
+    const communities = await Community.find();
+    const comments = await Comment.find();
     
-
     res.status(200).json({
-      posts : ps,
-      linkFlairs : lks,
-      communities : comus,
-      comments : comes
+      posts : posts,
+      linkFlairs : links,
+      communities : communities,
+      comments : comments,
     });
 
   }catch(e){
     console.log(e)
   }
+});
+
+app.get("/appPage/me", authenticateJWT ,async function (req, res) {
+  console.log("/appPage/me is called")
+  const userId = req.userId;
+  try{
+    const userData = await User.findOne({_id: userId});
+
+    if(!userData){
+      return res.status(404).json({ error: 'No user.' });
+    }
+
+    console.log("obtained user data");
+    res.status(200).json(userData);
+
+  } catch (error){
+    res.status(500).json({ error: 'Internal server error.' });
+  }
+})
+
+app.post("/appPage/logout", authenticateJWT, async function(req, res) {
+  console.log("/appPage/logout is called");
+
+  try{
+
+    res.clearCookie('token',{
+      httpOnly: true,
+      sameSite: 'Lax', 
+      secure: false,   
+    });
+
+    return res.status(200).json({ message: 'Logged out successfully' });
+
+  }catch (err){
+    console.log(err);
+    return res.status(500).json({ error: 'Logout failed' });
+  }
+  
+
 });
 
 app.post("/createPost", authenticateJWT, async function(req, res) {
@@ -193,6 +235,10 @@ app.post("/signup", async (req, res) => {
       passwordHash: passwordHash,
     });
 
+    const admin = await User.findOne({username: "main@gmail.com"});
+    admin.userIDs.push(newUser._id);
+    await admin.save();
+
     return res
       .status(201)
       .json({ id: newUser._id, username: newUser.username });
@@ -209,31 +255,48 @@ app.post("/signup", async (req, res) => {
 
 app.post('/login', async (req, res) => {
   try {
+    // console.log(req.body)
     const { username, password } = req.body;
+
     if (!username || !password) {
       return res.status(400).json({ error: 'Username and password required.' });
     }
 
     const user = await User.findOne({ username });
+    // console.log(user);
+
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials.' });
     }
 
     const match = await bcrypt.compare(password, user.passwordHash);
+    console.log(match);
+
     if (!match) {
       return res.status(401).json({ error: 'Invalid credentials.' });
     }
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username },
+      {userId: user._id},
       process.env.JWT_SECRET,
-      { expiresIn: '12h' }
+      {expiresIn: '12h' }
     );
 
-    res.json({ token, username: user.username });
+    res.cookie('token', token, {
+      httpOnly: true,
+      // For development, set sameSite to 'Lax' or 'Strict' and avoid 'secure: true'
+      sameSite: 'Lax', // or 'Strict'
+      maxAge: 12 * 60 * 60 * 1000, // 12 hours
+      // Avoid using 'secure: true' for local development unless you're using https
+      secure: false // Only set 'secure: true' if you're using https in development or production
+    }).status(200).json({
+      username: user.username
+    });
+    
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ error: 'Internal server error.' });
+
   }
 });
 
