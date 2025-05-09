@@ -39,6 +39,10 @@
     color: white;
 }
 
-.element-list-container{
+.element-list-container li{
+    list-style-type: none;
+    background-color: #ebe9e9;
+    width: 30%;
+    height: 3.4rem;
     
 }

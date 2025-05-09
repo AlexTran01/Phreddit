@@ -1,16 +1,19 @@
 import timeSince from "../utils/timeSince";
 import '../stylesheets/profile-page.css'
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function ProfilePage({user, posts, communities, comments}){
 
     const [listChoice, setListChoice] = useState("communities");
-    const [list, setList] = useState(null)
+    const [list, setList] = useState(communities.filter(com =>(user.communityIDs.includes(com._id))));
     
     let firstName = user.firstName.charAt(0).toUpperCase() + user.firstName.substring(1).toLowerCase();
     let lastName = user.lastName.charAt(0).toUpperCase() + user.lastName.substring(1).toLowerCase();
 
     const isAdmin = user.userIDs.length !== 0;
+
+    // useEffect(handleCommunitiesClick,[]);
+    // console.log("list", list);
 
     function handleCommunitiesClick(){
         setList(communities.filter(com =>(user.communityIDs.includes(com._id))))
@@ -25,9 +28,10 @@ export default function ProfilePage({user, posts, communities, comments}){
         setListChoice("comments");
     }
     function handleUsersClicked(){
-        
         setListChoice("users");
     }
+
+
 
     console.log(list);
     return (<>
@@ -58,7 +62,7 @@ export default function ProfilePage({user, posts, communities, comments}){
                 }
 
                 {listChoice === "comments" && list.map((cmt)=>(<li>
-                    <p></p>
+                    <p>{posts.find(post => (cmt.parentPost.id === post.id))}</p>
                 </li>))}
 
             </div>

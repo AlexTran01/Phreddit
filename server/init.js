@@ -312,6 +312,8 @@ async function initializeDB() {
     await updateUserPostIDs(userRef2, postRef1);
     await updateCommentParentPost(commentRef1, postRef1);
     await updateCommentParentPost(commentRef2, postRef1);
+    await updateCommentParentPost(commentRef3, postRef1);
+
     // await updateUserPostIDs(userRef1, postRef1);
     
     const post2 = { // post 2
@@ -330,6 +332,8 @@ async function initializeDB() {
     await updateUserPostIDs(userRef3, postRef2);
     await updateCommentParentPost(commentRef4, postRef2);
     await updateCommentParentPost(commentRef5, postRef2);
+    await updateCommentParentPost(commentRef6, postRef2);
+    await updateCommentParentPost(commentRef7, postRef2);
     // await updateUserPostIDs(userRef1, postRef2);
     
     // community objects
