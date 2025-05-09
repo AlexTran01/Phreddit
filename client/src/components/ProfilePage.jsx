@@ -13,21 +13,23 @@ export default function ProfilePage({user, posts, communities, comments}){
     const isAdmin = user.userIDs.length !== 0;
 
     function handleCommunitiesClick(){
-        
+        setList(communities.filter(com =>(user.communityIDs.includes(com._id))))
         setListChoice("communities");
     }
     function handlePostsClick(){
-        
+        setList(posts.filter(post =>(user.postIDs.includes(post._id))))
         setListChoice("posts");
     }
     function handleCommentsClick(){
-
+        setList(comments.filter(cmt=>(user.commentIDs.includes(cmt._id))));
         setListChoice("comments");
     }
     function handleUsersClicked(){
         
         setListChoice("users");
     }
+
+    console.log(list);
     return (<>
         <div className="user-header-container">
             <h1 id="user-first-last-name">{firstName} {lastName}</h1>
@@ -45,8 +47,20 @@ export default function ProfilePage({user, posts, communities, comments}){
                 {isAdmin && (listChoice === "users" ? (<button className="clicked-button" onClick={handleUsersClicked}>Users</button>) : (<button onClick={handleUsersClicked}>Users</button>))}
             </div>
 
-            <div classname="element-list-container">
-                
+            <div className="element-list-container">
+                {listChoice === "communities" && list.map((com)=>(<li key={com.id} >
+                    <p>{com.name}</p>
+                </li>))}
+
+                {listChoice === "posts" && list.map((post)=>(<li key={post.id}>
+                    <p>{post.title}</p>
+                </li>))
+                }
+
+                {listChoice === "comments" && list.map((cmt)=>(<li>
+                    <p></p>
+                </li>))}
+
             </div>
 
         </div>

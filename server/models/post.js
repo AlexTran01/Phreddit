@@ -39,7 +39,11 @@ const PostSchema = new Schema({
     type: Number,
     default: 0
   },
-  voteCount: { 
+  negativeVoteCount: { 
+    type: Number,
+    default: 0
+  },
+  positiveVoteCount:{
     type: Number,
     default: 0
   }

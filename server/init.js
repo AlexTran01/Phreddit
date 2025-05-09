@@ -45,6 +45,8 @@ function createComment(commentObj) {
     let newCommentDoc = new CommentModel({
         content: commentObj.content,
         commentedBy: commentObj.commentedBy,
+        parentComment: commentObj.parentComment,
+        parentPost: commentObj.parentPost,
         commentedDate: commentObj.commentedDate,
         commentIDs: commentObj.commentIDs,
     });
@@ -121,6 +123,20 @@ async function updateAdminUserIDs(adminRef, userRef){
     const admin = await UserModel.findOne({_id: adminRef});
     admin.userIDs.push(userRef);
     return await admin.save();
+}
+
+async function updateCommentParentComment(cmtRef, parentCmtRef){
+    const cmt = await CommentModel.findOne({_id: cmtRef});
+    const parentCmt = await CommentModel.findOne({_id: parentCmtRef});
+    cmt.parentComment = parentCmtRef;
+    cmt.parentPost = parentCmt.parentPost; 
+    return await cmt.save();
+}
+
+async function updateCommentParentPost(cmtRef, postRef){
+    const cmt = await CommentModel.findOne({_id: cmtRef});
+    cmt.parentPost = postRef;
+    return await cmt.save();
 }
 
 
@@ -220,6 +236,7 @@ async function initializeDB() {
     };
     let commentRef6 = await createComment(comment6);
     await  updateUserCommentIDs(userRef3, commentRef6);
+    await updateCommentParentComment(commentRef7, commentRef6);
     // await  updateUserCommentIDs(userRef1, commentRef6);
 
     const comment5 = { // comment 5
@@ -242,6 +259,7 @@ async function initializeDB() {
     };
     let commentRef4 = await createComment(comment4);
     await  updateUserCommentIDs(userRef2, commentRef4);
+    await updateCommentParentComment(commentRef6, commentRef4);
     // await  updateUserCommentIDs(userRef1, commentRef4);
     
     const comment3 = { // comment 3
@@ -275,6 +293,7 @@ async function initializeDB() {
     };
     let commentRef1 = await createComment(comment1);
     await updateUserCommentIDs(userRef3, commentRef1);
+    await updateCommentParentComment(commentRef3, commentRef1);
     // await updateUserCommentIDs(userRef1, commentRef1);
     
     // post objects
@@ -291,6 +310,8 @@ async function initializeDB() {
     };
     let postRef1 = await createPost(post1);
     await updateUserPostIDs(userRef2, postRef1);
+    await updateCommentParentPost(commentRef1, postRef1);
+    await updateCommentParentPost(commentRef2, postRef1);
     // await updateUserPostIDs(userRef1, postRef1);
     
     const post2 = { // post 2
@@ -307,6 +328,8 @@ async function initializeDB() {
     
     let postRef2 = await createPost(post2);
     await updateUserPostIDs(userRef3, postRef2);
+    await updateCommentParentPost(commentRef4, postRef2);
+    await updateCommentParentPost(commentRef5, postRef2);
     // await updateUserPostIDs(userRef1, postRef2);
     
     // community objects

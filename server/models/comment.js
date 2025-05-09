@@ -31,7 +31,11 @@ const CommentSchema = new Schema({
     type: Date,
     default: Date.now
   },
-  voteCount: {
+  negativeVoteCount: { 
+    type: Number,
+    default: 0
+  },
+  positiveVoteCount:{
     type: Number,
     default: 0
   }
