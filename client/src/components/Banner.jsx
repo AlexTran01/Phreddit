@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 
-export default function Banner({currentView, setCurrentView, searchValue, setSearchValue, setSortedPosts, posts, comments, user, setUser}){
+export default function Banner({currentView, setCurrentView, searchValue, setSearchValue, setSortedPosts, posts, comments, user, setUser, setViewUser}){
 
     const buttonId = currentView === "create-post" ? "create-post-btn-creation-view": "create-post-btn" ;
     const profileButtonID = currentView === "profile" ? "profile-button-clicked" : "profile-button";
@@ -58,7 +58,7 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
             const res = await axios.post("http://localhost:8000/appPage/logout",{}, {withCredentials: true});
             setCurrentView("home");
             setUser(null);
-            navigate('/', {state: {message: "log out successful"}});
+            navigate("/",{state: { toastMessage: "Logout successful"}});
 
         } catch (err){
             toast.error("unable to log out");
@@ -67,19 +67,21 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
 
     function handleProfileClick() {
         setCurrentView("profile");
+        setViewUser(null);
     }
 
+   
     return (
         <>
         <div id = "banner">
             <div className="banner-left">
-                <a id="site-title" href="/">phreddit</a>
+                <a id="site-title" onClick={handleLogOut}>phreddit</a>
             </div>
             
             <ToastContainer pauseOnHover={false} autoClose={2000} position="top-right"/>
             <div className="banner-center">
                 <input
-                id="search-box"
+                id="search-box" 
                 type="text"
                 placeholder="Search Phreddit..."
                 value={searchValue}

@@ -90,6 +90,38 @@ app.post("/appPage/logout", authenticateJWT, async function(req, res) {
 
 });
 
+app.get("/appPage/getUsers", authenticateJWT, async function(req, res){
+  console.log("getuser is called");
+  const userId = req.userId;
+  try{
+    const admin = await User.findOne({_id: userId});
+
+    if(!admin){
+      return res.status(404).json({message: "no admin found"});
+    } 
+
+    if(admin.role === "admin"){
+      const users = await User.find(); 
+      return res.status(200).json({users: users});
+    }else 
+      return res.status(500).json({message: "user is not admin"});
+
+  }catch(e){
+    console.log(e)
+    return res.status(500).json({message: e.message});
+  }
+
+})
+
+app.post("/appPage/getUsers", authenticateJWT, async function(req, res){
+  try{
+    const res = await User.deleteOne({_id: req.userId})
+
+  }catch(e){
+    return res.status(500).json({message: "unable to delete user."});
+  }
+})
+
 app.post("/createPost", authenticateJWT, async function(req, res) {
   console.log("Post request at /createPost");
   const { postInfo, linkFlairContent } = req.body;

@@ -2,21 +2,21 @@ import timeSince from "../utils/timeSince";
 import '../stylesheets/profile-page.css'
 import { useEffect, useState } from "react";
 import { extractLink } from "../utils/extractLink";
+import axios from "axios";
+import { toast } from "react-toastify";
 
-export default function ProfilePage({user, posts, communities, comments, setCurrentView, setPostID, setCommentID, setCommunityID}){
+export default function ProfilePage({user, posts, communities, comments, setCurrentView, setPostID, setCommentID, setCommunityID, viewUser, setViewUser}){
 
-    const [listChoice, setListChoice] = useState("communities");
+    const [listChoice, setListChoice] = useState("");
     const [list, setList] = useState([]);
    
     useEffect(() => {
-        if (user && user.communityIDs && communities) {
-          setList(communities.filter(com => user.communityIDs.includes(com._id)));
-        }
-      }, [user, communities]);
+        setListChoice("");
+      }, []);
 
      
-    if (!user) {
-        return <div>Loading profile...</div>;
+    if(viewUser){
+        user = viewUser;
     }
 
     let firstName = user.firstName.charAt(0).toUpperCase() + user.firstName.substring(1).toLowerCase();
@@ -24,23 +24,35 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
 
     const isAdmin = user.userIDs.length !== 0;
 
-    // useEffect(handleCommunitiesClick,[]);
-    // console.log("list", list);
-
     function handleCommunitiesClick(){
         setList(communities.filter(com =>(user.communityIDs.includes(com._id))))
         setListChoice("communities");
     }
+    
     function handlePostsClick(){
         setList(posts.filter(post =>(user.postIDs.includes(post._id))))
         setListChoice("posts");
     }
+
     function handleCommentsClick(){
         setList(comments.filter(cmt=>(user.commentIDs.includes(cmt._id))));
         setListChoice("comments");
     }
-    function handleUsersClicked(){
-        // setList(users.filter(us=>(user.userIDs.includes(us._id))));
+
+    async function handleUsersClicked(){
+
+        try{
+            const res = await axios.get('http://localhost:8000/appPage/getUsers', {withCredentials: true});
+            if(res.data.users){
+                setList(res.data.users);
+            }
+            
+        }catch(e){
+            console.log(e);
+            toast.error(e.response?.data?.error || "unknown error" );
+        }
+
+
         setListChoice("users");
     }
 
@@ -66,9 +78,29 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
         setCurrentView("create-comment");
     }
 
+    function userClick(user){
+        setListChoice("");
+        setCurrentView("profile");
+        setViewUser(user);
+    }
+
     function communityClick(communityID){
+        // setListChoice("communities");
         setCommunityID(communityID);
         setCurrentView("create-community");
+    }
+
+    async function handleDeleteUser(user){
+        try{
+            const res = await axios.post("http://localhost:8000/appPage/deleteUser");
+            if(res.data){
+                toast.success(res.data)
+                setCurrentView("profile")
+            }else 
+                return toast.error(res.data);
+        }catch(e){
+            toast.error(e.response?.data?.message || "unknown error")
+        }
     }
 
     return (<>
@@ -90,7 +122,9 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
 
             <div className="element-list-container">
 
-                {list.length === 0 && <img alt="Nothing is here :(" src="project-s25-ethan-alex-final-destination\images\im-so-empty.jpg"/>}
+                {list.length === 0 && listChoice !=="" && <img alt="Nothing is here :(" src="project-s25-ethan-alex-final-destination\images\im-so-empty.jpg"/>}
+
+                
                
                 {listChoice === "communities" && list.length !== 0 && <ul className="profile-community-list">
                         {list.map((com)=>(<li key={com.id} onClick={()=>communityClick(com.id)}>
@@ -116,10 +150,13 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
                 </ul>}
 
                 {listChoice === "users" && list.length !== 0 && <ul className="profile-user-list">
-                    {list.map((user)=>(<li key={user.id}>
-                        <p id="user-first-last-name">{user.firstName.charAt(0).toUpperCase() + user.firstName.substring(1).toLowerCase()} {user.lastName.charAt(0).toUpperCase() + user.lastName.substring(1).toLowerCase()}</p>
-                        <p id="user-email">Email: {user.username}</p>
-                        <p id="user-reputation">Reputation: {user.karma}</p>
+                    {list.map((user)=>(<li key={user.id} onClick={()=>(userClick(user))}>
+                        <div className="user-information-container">
+                            <p id="user-first-last-name" className="user-comment-header">{user.firstName.charAt(0).toUpperCase() + user.firstName.substring(1).toLowerCase()} {user.lastName.charAt(0).toUpperCase() + user.lastName.substring(1).toLowerCase()}</p>
+                            <p id="user-email">Email: {user.username}</p>
+                            <p id="user-reputation">Reputation: {user.karma}</p>
+                        </div>
+                        <button className="button delete-user-button" onClick={()=>handleDeleteUser(user)}>Delete</button>
                     </li>))}
                 </ul>}
             </div>

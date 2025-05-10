@@ -71,13 +71,33 @@
     padding-right: 30%;
 }
 
-.profile-comment-list p {
+.profile-comment-list p , .profile-user-list p{
     margin: 0;
 }
 
-.profile-post-list li, .profile-community-list li{
+.profile-post-list li, .profile-community-list li, .profile-user-list li{
     background-color: #f5f5f5; 
     border-bottom: 1px solid #ccc;
     margin-bottom: 1rem;
-    padding-right: 30%;
+    width: 50%;
+    transition: background-color 0.2s, color 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.profile-post-list li:hover, .profile-community-list li:hover, .profile-user-list li:hover{
+    background-color: #5a5a5a;
+    color: white;
+}
+
+.delete-user-button{
+    margin-top: 10px;
+    margin-left: 0;
+    margin-right: 10px;
+
+}
+
+.user-information-container{
+
 }

@@ -18,6 +18,7 @@ import ProfilePage from './components/ProfilePage.jsx';
 function AppPage() {
 
   const [user, setUser] = useState(null);
+  const [viewUser, setViewUser] = useState(null);
 
   const [posts, setPosts] = useState([]);
   const [comments, setComments] = useState([]);
@@ -140,6 +141,7 @@ function AppPage() {
         setCurrentView = {setCurrentView}
         setUser={setUser}
         renewData={renewData}
+        setViewUser={setViewUser}
       />
 
       <div className="content-wrapper">
@@ -260,6 +262,8 @@ function AppPage() {
             setCommentID={setCommentID}
             setCommunityID={setCommunityID}
             setPostID={setPostID}
+            viewUser={viewUser}
+            setViewUser={setViewUser}
           />
         )}
 

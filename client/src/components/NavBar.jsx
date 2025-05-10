@@ -48,7 +48,7 @@ export default function NavBar({
             }
 
             <h3>Communities</h3>
-
+            
             {user ? 
                 <ul id="community-list">
                     {userCommunities.map(comm => (
