@@ -56,6 +56,7 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
     async function handleLogOut() {
         try{
             const res = await axios.post("http://localhost:8000/appPage/logout",{}, {withCredentials: true});
+            setCurrentView("home");
             setUser(null);
             navigate('/', {state: {message: "log out successful"}});
 

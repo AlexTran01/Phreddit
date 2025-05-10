@@ -200,19 +200,32 @@ app.post("/createComment", async function(req, res){
 
 app.post("/createCommunity", authenticateJWT, async (req, res) => {
   try {
-    const { name, description, url } = req.body;
+    const { name, description } = req.body;
+
+    const user = await User.findOne({_id: req.userId});
+
+    if(!user){
+      return res.status(404).json({error: "user not found"});
+    }
 
     const community = await Community.create({
-      name,
-      description,
-      url,
-      creator: req.user.userId 
+      name: name,
+      description: description,
+      creator: req.userId,
+      members:[req.userId],
     });
 
+    user.communityIDs.push(community);
+    await user.save()
+
     return res.status(201).json(community);
+
   } catch (err) {
-    console.error('Error creating community:', err);
-    return res.status(400).json({ error: 'Error creating community' });
+    if (err.code === 11000) {
+      return res.status(409).json({ error: "Name already in use." });
+    }
+    
+    return res.status(500).json({ error: err.message });
   }
 });
 

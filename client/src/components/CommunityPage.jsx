@@ -16,7 +16,7 @@ export default function CommunityPage({
 
     function countComments(ids, comments) {
         return ids.reduce((total, id) => {
-          const c = comments.find(c => c.id === id);
+          const c = comments.find(c => c._id === id);
           return total + 1 + (c ? countComments(c.commentIDs, comments) : 0);
         }, 0);
     }
@@ -24,7 +24,7 @@ export default function CommunityPage({
     const [filteredPosts, setFilteredPosts] = useState([]);
 
     useEffect(() => {
-        const comPosts = posts.filter(p => community.postIDs.includes(p.id));
+        const comPosts = posts.filter(p => community.postIDs.includes(p._id));
         comPosts.sort((a,b) => new Date(b.postedDate) -  new Date(a.postedDate));
         setFilteredPosts(comPosts);
     }, [community, posts]);
@@ -62,12 +62,12 @@ export default function CommunityPage({
 
             <div id="post-list">
                 {filteredPosts.map(post => {
-                const flairObj = linkFlairs.find(f => f.id === post.linkFlairID);
+                const flairObj = linkFlairs.find(f => f._id === post.linkFlairID);
 
                 return (
-                    <div key={post.id}
+                    <div key={post._id}
                         className="post-item"
-                        onClick={() => onPostClick(post.id)}
+                        onClick={() => onPostClick(post._id)}
                     >
 
                         <div className="post-topline">

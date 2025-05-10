@@ -36,7 +36,11 @@ const CommunitySchema = new Schema({
       type: Schema.Types.ObjectId,
       ref: 'User'
     }
-  ]
+  ],
+  memberCount: {
+    type: Number,
+    default: 1
+  }
 }, {
   timestamps: true 
 });

@@ -59,7 +59,13 @@ function AppPage() {
 
   },[]);
 
-  useEffect(()=>{renewData()},[currentView]);
+  useEffect(() => {
+    async function fetchData() {
+      await renewData();
+      await renewUserData();
+    }
+    fetchData();
+  }, [currentView]);
 
   async function renewData(){
     try{
@@ -73,6 +79,15 @@ function AppPage() {
       }
     }catch(e){
       console.log(e);
+    }
+  }
+
+  async function renewUserData() {
+    try {
+      const res = await axios.get('http://localhost:8000/appPage/me', { withCredentials: true });
+      setUser(res.data);
+    } catch (err) {
+      console.log(err);
     }
   }
 
@@ -105,6 +120,9 @@ function AppPage() {
     setComment(null); 
     setCommentPost(null); 
     setSearchValue("");
+    setCommunityID(null);
+    setCommentID(null);
+    setPostID(null);
   }
   
   // console.log(user);
@@ -160,13 +178,14 @@ function AppPage() {
                 console.log("Failed to renew data");
               }
             }}
+            postID={postID}
           />
         )}
 
         {/* CommunityPage */}
         {currentView === 'community' && (
           <CommunityPage
-            community = {communities.find(c => c._id === currentCommunityId)}
+            community = {communities.find(c => c.id === currentCommunityId)}
             posts = {posts}
             comments = {comments}
             linkFlairs = {linkFlairs}
@@ -214,6 +233,7 @@ function AppPage() {
             setCommentPost={setCommentPost}
             setComment={setComment}
             onDone={() => {renewData(); setCurrentView("post");}}
+            commentID={commentID}
             />
         )}
 
@@ -224,6 +244,8 @@ function AppPage() {
           setCommunities ={setCommunities} 
           setCurrentView ={setCurrentView} 
           setCurrentCommunityId ={setCurrentCommunityId}
+          communityID={communityID}
+          onCreate={async ()=>{ await renewData(); await renewUserData(); setCurrentView("community")}}
           />
         )}
 

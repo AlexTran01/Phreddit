@@ -2,7 +2,7 @@ import React, { use } from 'react';
 import '../stylesheets/navbar.css'
 
 export default function NavBar({
-  communities = [],
+  communities,
   currentView,
   currentCommunityId,
   onHomeClick,
@@ -15,8 +15,9 @@ export default function NavBar({
     let notUserCommunities = null;
   
     if(user){
-        // console.log("user.communityIDs:",user.communityIDs)
+        console.log("user.communityIDs:",user.communityIDs)
         userCommunities = communities.filter(com => user.communityIDs.includes(com._id.toString()));
+        console.log("user Communities:",userCommunities)
         notUserCommunities = communities.filter(com => !(user.communityIDs.includes(com._id.toString())))
         
     }
@@ -51,15 +52,15 @@ export default function NavBar({
             {user ? 
                 <ul id="community-list">
                     {userCommunities.map(comm => (
-                        <li key={comm.id}>
+                        <li key={comm._id}>
                             <button
                             style={{
                                 backgroundColor:
-                                currentView === 'community' && currentCommunityId === comm.id
+                                currentView === 'community' && currentCommunityId === comm._id
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => {e.preventDefault(); onCommunityClick(comm.id);}}
+                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
                             >
                                 {comm.name}
                             </button>
@@ -71,15 +72,15 @@ export default function NavBar({
                             <hr id='community-list-delimiter'/>
 
                             {notUserCommunities.map(comm => (
-                                <li key={comm.id}>
+                                <li key={comm._id}>
                                     <button
                                     style={{
                                         backgroundColor:
-                                        currentView === 'community' && currentCommunityId === comm.id
+                                        currentView === 'community' && currentCommunityId === comm._id
                                             ? '#888888'
                                             : ''
                                     }}
-                                    onClick={e => {e.preventDefault(); onCommunityClick(comm.id);}}
+                                    onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
                                     >
                                         {comm.name}
                                     </button>
@@ -91,15 +92,15 @@ export default function NavBar({
             :
                 <ul id="community-list">
                     {communities.map(comm => (
-                        <li key={comm.id}>
+                        <li key={comm._id}>
                             <button
                             style={{
                                 backgroundColor:
-                                currentView === 'community' && currentCommunityId === comm.id
+                                currentView === 'community' && currentCommunityId === comm._id
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => {e.preventDefault(); onCommunityClick(comm.id);}}
+                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
                             >
                                 {comm.name}
                             </button>

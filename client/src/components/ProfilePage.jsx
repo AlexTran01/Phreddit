@@ -7,12 +7,17 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
 
     const [listChoice, setListChoice] = useState("communities");
     const [list, setList] = useState([]);
-    
+   
     useEffect(() => {
         if (user && user.communityIDs && communities) {
           setList(communities.filter(com => user.communityIDs.includes(com._id)));
         }
       }, [user, communities]);
+
+     
+    if (!user) {
+        return <div>Loading profile...</div>;
+    }
 
     let firstName = user.firstName.charAt(0).toUpperCase() + user.firstName.substring(1).toLowerCase();
     let lastName = user.lastName.charAt(0).toUpperCase() + user.lastName.substring(1).toLowerCase();
@@ -85,7 +90,7 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
 
             <div className="element-list-container">
 
-                {list.length === 0 && <img alt="Nothing is here :(" src="..\images\im-so-empty.jpg"/>}
+                {list.length === 0 && <img alt="Nothing is here :(" src="project-s25-ethan-alex-final-destination\images\im-so-empty.jpg"/>}
                
                 {listChoice === "communities" && list.length !== 0 && <ul className="profile-community-list">
                         {list.map((com)=>(<li key={com.id} onClick={()=>communityClick(com.id)}>
