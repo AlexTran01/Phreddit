@@ -51,15 +51,15 @@ export default function NavBar({
             {user ? 
                 <ul id="community-list">
                     {userCommunities.map(comm => (
-                        <li key={comm.id}>
+                        <li key={comm._id}>
                             <button
                             style={{
                                 backgroundColor:
-                                currentView === 'community' && currentCommunityId === comm.id
+                                currentView === 'community' && currentCommunityId === comm._id
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => {e.preventDefault(); onCommunityClick(comm.id);}}
+                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
                             >
                                 {comm.name}
                             </button>
@@ -75,11 +75,11 @@ export default function NavBar({
                                     <button
                                     style={{
                                         backgroundColor:
-                                        currentView === 'community' && currentCommunityId === comm.id
+                                        currentView === 'community' && currentCommunityId === comm._id
                                             ? '#888888'
                                             : ''
                                     }}
-                                    onClick={e => {e.preventDefault(); onCommunityClick(comm.id);}}
+                                    onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
                                     >
                                         {comm.name}
                                     </button>
@@ -91,15 +91,15 @@ export default function NavBar({
             :
                 <ul id="community-list">
                     {communities.map(comm => (
-                        <li key={comm.id}>
+                        <li key={comm._id}>
                             <button
                             style={{
                                 backgroundColor:
-                                currentView === 'community' && currentCommunityId === comm.id
+                                currentView === 'community' && currentCommunityId === comm._id
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => {e.preventDefault(); onCommunityClick(comm.id);}}
+                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
                             >
                                 {comm.name}
                             </button>
