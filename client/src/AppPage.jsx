@@ -25,6 +25,9 @@ function AppPage() {
   const [communities, setCommunities] = useState([]);
 
   const [postID, setPostID] = useState(null);
+  const [communityID, setCommunityID] = useState(null);
+  const [commentID, setCommentID] = useState(null);
+
   const [currentView, setCurrentView] = useState('home');
   const [currentCommunityId, setCurrentCommunityId] = useState(null);
   const [searchValue, setSearchValue] = useState("");
@@ -43,6 +46,7 @@ function AppPage() {
         setComments(res.data.comments);
         setLinkFlairs(res.data.linkFlairs);
         setCommunities(res.data.communities);
+
         console.log("general data is obtained")
       }
     })
@@ -227,6 +231,10 @@ function AppPage() {
             posts ={posts}
             comments={comments}
             communities={communities}
+            setCurrentView={setCurrentView}
+            setCommentID={setCommentID}
+            setCommunityID={setCommunityID}
+            setPostID={setPostID}
           />
         )}
 

@@ -3,9 +3,10 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 
-export default function Banner({currentView, setCurrentView, searchValue, setSearchValue, setSortedPosts, posts, comments, user, setUser, renewData}){
+export default function Banner({currentView, setCurrentView, searchValue, setSearchValue, setSortedPosts, posts, comments, user, setUser}){
 
     const buttonId = currentView === "create-post" ? "create-post-btn-creation-view": "create-post-btn" ;
+    const profileButtonID = currentView === "profile" ? "profile-button-clicked" : "profile-button";
     const navigate = useNavigate();
 
     function handleClick(){
@@ -56,7 +57,7 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
         try{
             const res = await axios.post("http://localhost:8000/appPage/logout",{}, {withCredentials: true});
             setUser(null);
-            navigate('/');
+            navigate('/', {state: {message: "log out successful"}});
 
         } catch (err){
             toast.error("unable to log out");
@@ -90,12 +91,12 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
                 {user ? (<>
                             <button id={buttonId} onClick={handleClick}>Create Post</button>
                             <button id="log-out-button" onClick={handleLogOut}>Log out</button>
-                            <button className='button' id='profile-button' onClick={handleProfileClick}>{user.firstName}</button>
+                            <button className='button' id={profileButtonID} onClick={handleProfileClick}>{user.firstName}</button>
                         </>)
                       : (<>
                             <button id="create-post-btn-guest-view">Create Post</button>
                             <button className='button'id="log-out-button-guest-view">Log out</button>
-                            <button className='button' id='profile-button-guest-view'>guest</button>
+                            <button className='button' id="profile-button-guest-view">guest</button>
                       </>)}
             </div>
         </div>

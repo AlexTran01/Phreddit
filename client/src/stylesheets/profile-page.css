@@ -39,10 +39,45 @@
     color: white;
 }
 
+.list-choice {
+    margin-bottom: 8px;
+}
+
 .element-list-container li{
     list-style-type: none;
     background-color: #ebe9e9;
     width: 30%;
-    height: 3.4rem;
-    
+    cursor: pointer;
+}
+
+.element-list-container ul{
+    padding-left: 10px;
+}
+
+.element-list-container{
+    border: 1px solid #000;
+    /* height: 100%; */
+}
+
+.user-comment-header , .profile-post-header, .profile-community-header{
+    font-weight: bold;
+}
+
+.profile-comment-list li{
+    /* padding: 1rem; */
+    background-color: #f5f5f5; 
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 1rem;
+    padding-right: 30%;
+}
+
+.profile-comment-list p {
+    margin: 0;
+}
+
+.profile-post-list li, .profile-community-list li{
+    background-color: #f5f5f5; 
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 1rem;
+    padding-right: 30%;
 }
