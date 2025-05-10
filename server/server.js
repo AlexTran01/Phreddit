@@ -91,9 +91,12 @@ app.post("/appPage/logout", authenticateJWT, async function(req, res) {
 });
 
 app.post("/createPost", authenticateJWT, async function(req, res) {
-  console.log("Post request at /createPost");
+
   const { postInfo, linkFlairContent } = req.body;
-  const userId = req.user.userId;
+
+  const userId = req.userId;
+console.log("⏺️  Received /createPost body:", req.body);
+console.log("⏺️  req.user:", req.userId);
 
   const newPost = new Post({
     title: postInfo.title,
@@ -110,26 +113,22 @@ app.post("/createPost", authenticateJWT, async function(req, res) {
 
     if (linkFlairContent) {
       flairDoc = await LinkFlair.findOne({ content: linkFlairContent });
-
       if (!flairDoc) {
         flairDoc = new LinkFlair({ content: linkFlairContent });
         await flairDoc.save();
-        console.log("LinkFlair created:");
       }
 
       newPost.linkFlairID = flairDoc._id;
     }
 
     await newPost.save();
-    console.log("Post saved:");
 
-    console.log(postInfo.communityID);
+    console.log("— adding post to community:", postInfo.communityID);
 
     await Community.findByIdAndUpdate(
       postInfo.communityID,
       { $push: { postIDs: newPost._id } }
     );
-    console.log("Post ID added to Community");
 
     res.send(newPost.id);
     

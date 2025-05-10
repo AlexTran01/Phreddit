@@ -162,6 +162,7 @@ function AppPage() {
             linkFlairs={linkFlairs}
             comments={comments}
             onPostClick={pID => onPostClick(pID)}
+            user = {user}
           />
         }
 
@@ -170,7 +171,7 @@ function AppPage() {
           <NewPostPage
             communities = {communities}
             linkFlairs={linkFlairs}
-            onDone={async () => {
+            onDone={async (createdPost) => {
               try {
                 await renewData();
                 setCurrentView('home');

@@ -44,13 +44,23 @@ export default function NewPostPage({ communities, linkFlairs, onDone}){
         };
 
       try{
-        const res = await axios.post("http://localhost:8000/createPost", {
-            postInfo: newPost ,
-            linkFlairContent: flair,
-        });
+        const res = await axios.post("http://localhost:8000/createPost", 
+            {
+                postInfo: {
+                    communityID: community,
+                    title,
+                    content,
+                    postedDate: new Date()
+                },
+                linkFlairContent: flair || undefined
+            },
+            {
+                withCredentials: true
+            }
+        );
 
         console.log("postID: " + res.data);
-
+        onDone();
       }catch(e){
         console.log(e);
       }
@@ -71,7 +81,7 @@ export default function NewPostPage({ communities, linkFlairs, onDone}){
             <select value ={community} onChange={e => setCommunity(e.target.value)}>
                 <option value="">Choose...</option>
                 {communities.map(c => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
+                    <option key={c._id} value={c._id}>{c.name}</option>
                 ))}
             </select>
             {errors.community && <div className="error">{errors.community}</div>}
