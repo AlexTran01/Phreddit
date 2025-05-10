@@ -4,21 +4,34 @@ import { extractLink } from "../utils/extractLink";
 
 export function PostPage({post, communities, linkFlairs, comments, setCurrentView, setCommentPost, setComment}){
 
-    
+    console.log("post id:", post._id);
+    console.log("communities", communities);
 
+    
     function findCommunityForPost(postID) {
+        console.log("postId looking for", postID);
         for (let c of communities) {
+            console.log(" community:", c._id, "postIDs:", c.postIDs);
           if (c.postIDs.includes(postID)) {
             return c;
           }
         }
         return null;
     }
+    const community = findCommunityForPost(post._id);
+    console.log("mathced community", community);
+    
+    if(!community){
+        return <p>Community Not Found</p>;
+    }
 
     function cmtCount(cmtArray) {
         let numCmt = cmtArray.length;
         for(const cmtID of cmtArray){
           const cmt = comments.find(c=>c.id === cmtID);
+          if(!cmt || !Array.isArray(cmt.commentIDs)){
+            continue;
+          }
           numCmt = numCmt + cmtCount(cmt.commentIDs);
         }
         return numCmt;
@@ -53,7 +66,7 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
     const lf = post.linkFlairID;
     let flair = null;
     if(lf){
-        flair = linkFlairs.find(f => f.id === lf);
+        flair = linkFlairs.find(f => f._id === lf);
     }
     
     //get comments and sort it.
@@ -63,7 +76,7 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
     return(
         <>
         <div className="content-header" style={{ borderBottom: '1px solid rgb(0, 0, 0)' }}>
-            <div className="content-header-1st-line">{findCommunityForPost(post.id).name } | {timeSince(post.postedDate)}</div>
+            <div className="content-header-1st-line">{findCommunityForPost(post._id)?.name ?? 'Unknown Community' } | {timeSince(post.postedDate)}</div>
             <div className="content-header-2nd-line">Posted by: {post.postedBy}</div>
             <div className="content-header-3rd-line"><h2 className="content-header-title">{post.title}</h2></div>
             {lf && flair && (

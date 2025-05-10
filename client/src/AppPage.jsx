@@ -73,18 +73,21 @@ function AppPage() {
   }
 
   function findPostbyID(pid){
-    return posts.find(p => p.id === pid)
+    return posts.find(p => p._id === pid)
   }
 
   async function onPostClick(pid){
     const p = findPostbyID(pid); 
-
+    if (!p) {
+      console.error("no post for", pid);
+      return;
+    }
     p.views += 1;
     try{
 
       const res = await axios.post('http://localhost:8000/updatePost', p);
       console.log("postView incremented:", res.data);
-      setPostID(p.id);
+      setPostID(p._id);
       setCurrentView('post');
 
     } catch (e){
@@ -159,7 +162,7 @@ function AppPage() {
         {/* CommunityPage */}
         {currentView === 'community' && (
           <CommunityPage
-            community = {communities.find(c => c.id === currentCommunityId)}
+            community = {communities.find(c => c._id === currentCommunityId)}
             posts = {posts}
             comments = {comments}
             linkFlairs = {linkFlairs}

@@ -24,35 +24,38 @@ export function PostList({sortedPosts, onPostClick, comments, communities,linkFl
 
     return(
         <div id="post-list" style={{overflowY:"auto"}}>
-            {sortedPosts.map(post => (
-                <div
-                key={post.id}
-                className="post-item"
-                onClick={() => onPostClick(post.id)}
-                >
-                    <div className="post-topline">
-                        {communities.find(c => c.postIDs.includes(post.id))?.name} | {post.postedBy} | {timeSince(post.postedDate)}
-                    </div>
+            {sortedPosts.map(post=> {
+                const pid=post._id;
+                const community = communities
+                    .find( c => Array.isArray(c.postIDs) && c.postIDs.includes(pid));
 
-                    <div className="post-title">{post.title}</div>
-
-                    {post.linkFlairID && (
-                        <div className="post-flair">
-                            {linkFlairs.find(f => f.id === post.linkFlairID)?.content || ''}
+                return (
+                    <div
+                        key={pid}
+                        className="post-item"
+                        onClick={() => onPostClick(pid)}
+                    >
+                        <div className="post-topline">
+                            {community?.name ?? "Unknown community"} | {post.postedBy} | {timeSince(post.postedDate)}
                         </div>
-                    )}
+                        <div className="post-title">{post.title}</div>
 
-                    <div className="post-content-preview">
-                        {getContentWithLink(post.content).slice(0,80)}
-                        {getContentWithLink(post.content).length>80 && '...'}
+                        {post.linkFlairID && (
+                            <div className="post-flair">
+                                {linkFlairs.find(f => f._id === post.linkFlairID)?.content || ''}
+                            </div>
+                        )}
+
+                        <div className="post-content-preview">
+                            {getContentWithLink(post.content).slice(0, 80)}
+                            {getContentWithLink(post.content).length > 80 && '...'}
+                        </div>
+
+                        <div className="post-stats">
+                            Views: {post.views} | Comments: {countComments(post.commentIDs, comments)}
+                        </div>
                     </div>
-
-                    <div className="post-stats">
-                        Views: {post.views} | Comments: {countComments(post.commentIDs, comments)}
-                    </div>
-
-                </div>
-            ))}
+                )})}
         </div>
     );
 }
