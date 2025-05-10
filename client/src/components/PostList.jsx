@@ -1,6 +1,18 @@
 import { extractLink } from "../utils/extractLink";
+import React from 'react';
 
-export function PostList({sortedPosts, onPostClick, comments, communities,linkFlairs, timeSince}){
+export function PostList({  userCommunityIds = [], sortedPosts, onPostClick, comments, communities,linkFlairs, timeSince}){
+
+    const [myPosts, otherPosts] = React.useMemo(() => {
+        const mine = [];
+        const others = [];
+        sortedPosts.forEach(post => {
+            const community = communities.find(c => c.postIDs.includes(post._id));
+            const isMine = community && userCommunityIds.includes(community._id);
+            (isMine ? mine : others).push(post);
+        });
+        return [mine, others];
+    }, [sortedPosts, communities, userCommunityIds]);
 
     function countComments(ids, allComments) {
         return ids.reduce((total, id) => {
@@ -21,41 +33,41 @@ export function PostList({sortedPosts, onPostClick, comments, communities,linkFl
         return result;
     }
     
+    function PostCard({ post }) {
+        const community = communities.find(c => Array.isArray(c.postIDs) && c.postIDs.includes(post._id));
+        const flair = linkFlairs.find(f => f._id === post.linkFlairID);
+        const commentCount = post.commentIDs ? countComments(post.commentIDs, comments) : 0;
+        const contentPreview = getContentWithLink(post.content).slice(0, 80) + (getContentWithLink(post.content).length > 80 ? '...' : '');
 
-    return(
-        <div id="post-list" style={{overflowY:"auto"}}>
-            {sortedPosts.map(post=> {
-                const pid=post._id;
-                const community = communities
-                    .find( c => Array.isArray(c.postIDs) && c.postIDs.includes(pid));
+        return (
+            <div className="post-item" onClick={() => onPostClick(post._id)}>
+                <div className="post-topline">
+                    {community?.name ?? 'Unknown community'} | {post.postedBy} | {timeSince(post.postedDate)}
+                </div>
+                <div className="post-title">{post.title}</div>
+                {flair && <div className="post-flair">{flair.content}</div>}
+                <div className="post-content-preview">{contentPreview}</div>
+                <div className="post-stats">
+                    Views: {post.views} | Comments: {commentCount}
+                </div>
+            </div>
+        );
+    }
 
-                return (
-                    <div
-                        key={pid}
-                        className="post-item"
-                        onClick={() => onPostClick(pid)}
-                    >
-                        <div className="post-topline">
-                            {community?.name ?? "Unknown community"} | {post.postedBy} | {timeSince(post.postedDate)}
-                        </div>
-                        <div className="post-title">{post.title}</div>
+    return (
+        <div id="post-list" style={{ overflowY: "auto" }}>
+            {/* Render posts in user's communities */}
+            {myPosts.map(post => <PostCard key={post._id} post={post} />)}
 
-                        {post.linkFlairID && (
-                            <div className="post-flair">
-                                {linkFlairs.find(f => f._id === post.linkFlairID)?.content || ''}
-                            </div>
-                        )}
+            {/* Divider */}
+            {otherPosts.length > 0 && (
+                <div style={{ textAlign: 'center', margin: '1rem 0', color: '#aaa' }}>
+                    — Posts from other communities —
+                </div>
+            )}
 
-                        <div className="post-content-preview">
-                            {getContentWithLink(post.content).slice(0, 80)}
-                            {getContentWithLink(post.content).length > 80 && '...'}
-                        </div>
-
-                        <div className="post-stats">
-                            Views: {post.views} | Comments: {countComments(post.commentIDs, comments)}
-                        </div>
-                    </div>
-                )})}
+            {/* Render other posts */}
+            {otherPosts.map(post => <PostCard key={post._id} post={post} />)}
         </div>
     );
 }
