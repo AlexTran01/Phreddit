@@ -25,10 +25,9 @@ export default function CommunityPage({
     }
 
     function getCreatorName(id){
-        //return "" if no creataeduser
-        if(!id)
-            return "N/a"
         const creator = users.find(user => user._id.toString() === id.toString());
+        if(!creator)
+            return "N/a"
         const creatorName = creator.firstName.charAt(0).toUpperCase() + creator.firstName.substring(1).toLowerCase() +" "+  creator.lastName.charAt(0).toUpperCase() + creator.lastName.substring(1).toLowerCase();
         return creatorName;
     }
