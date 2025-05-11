@@ -38,6 +38,7 @@ export function PostList({  userCommunityIds = [], sortedPosts, onPostClick, com
         const flair = linkFlairs.find(f => f._id === post.linkFlairID);
         const commentCount = post.commentIDs ? countComments(post.commentIDs, comments) : 0;
         const contentPreview = getContentWithLink(post.content).slice(0, 80) + (getContentWithLink(post.content).length > 80 ? '...' : '');
+        const voteCount = (post.positiveVoteCount || 0) - (post.negativeVoteCount || 0);
 
         return (
             <div className="post-item" onClick={() => onPostClick(post._id)}>
@@ -48,7 +49,9 @@ export function PostList({  userCommunityIds = [], sortedPosts, onPostClick, com
                 {flair && <div className="post-flair">{flair.content}</div>}
                 <div className="post-content-preview">{contentPreview}</div>
                 <div className="post-stats">
-                    Views: {post.views} | Comments: {commentCount}
+                    {`Views: ${post.views} | 
+                    Comments: ${commentCount} | 
+                    Votes: ${voteCount}`}
                 </div>
             </div>
         );
@@ -60,7 +63,7 @@ export function PostList({  userCommunityIds = [], sortedPosts, onPostClick, com
             {myPosts.map(post => <PostCard key={post._id} post={post} />)}
 
             {/* Divider */}
-            {otherPosts.length > 0 && (
+            {userCommunityIds.length > 0 && otherPosts.length > 0 && (
                 <div style={{ textAlign: 'center', margin: '1rem 0', color: '#aaa' }}>
                     — Posts from other communities —
                 </div>

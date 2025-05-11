@@ -28,7 +28,7 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
     function cmtCount(cmtArray) {
         let numCmt = cmtArray.length;
         for(const cmtID of cmtArray){
-          const cmt = comments.find(c=>c.id === cmtID);
+          const cmt = comments.find(c=>c._id === cmtID);
           if(!cmt || !Array.isArray(cmt.commentIDs)){
             continue;
           }
@@ -41,7 +41,7 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
         // create cmtArray:
         let cmtArray = [];
         for(const cmtID of cmtIDsArray){
-          const cmt = comments.find(c=>c.id === cmtID);
+          const cmt = comments.find(c=>c._id === cmtID);
           if(cmt)
             cmtArray.push(cmt);
         }
@@ -82,8 +82,8 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
             {lf && flair && (
                 <div className="post-flair">{flair.content}</div>
             )}
-            <div className="content-header-5th-line">{
-                extractLink(post.content).map((ct, i)=>{
+            <div className="content-header-5th-line">
+                {(extractLink(post.content) || "").map((ct, i)=>{
                     if (ct.type === "text"){
                         return (<span key={i}>{ct.content}</span>);
                     }else{

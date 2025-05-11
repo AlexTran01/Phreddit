@@ -17,9 +17,11 @@ import ProfilePage from './components/ProfilePage.jsx';
 
 function AppPage() {
 
+  
+
   const [user, setUser] = useState(null);
   const [viewUser, setViewUser] = useState(null);
-
+  const userCommunityIds = user?.communityIDs || [];
   const [posts, setPosts] = useState([]);
   const [comments, setComments] = useState([]);
   const [linkFlairs, setLinkFlairs] = useState([]);
@@ -152,7 +154,7 @@ function AppPage() {
           user={user}
           onHomeClick={returnToHome}
           onCreateCommunityClick={() => setCurrentView('create-community')}
-          onCommunityClick={id => {setCurrentCommunityId(id);console.log("communityId:", id); setCurrentView('community'); }}
+          onCommunityClick={_id => {setCurrentCommunityId(_id);console.log("communityId:", _id); setCurrentView('community'); }}
         />
         <main id="main-content">
         
@@ -188,11 +190,13 @@ function AppPage() {
         {/* CommunityPage */}
         {currentView === 'community' && (
           <CommunityPage
-            community = {communities.find(c => c.id === currentCommunityId)}
+            community = {communities.find(c => c._id === currentCommunityId)}
             posts = {posts}
             comments = {comments}
             linkFlairs = {linkFlairs}
+            user = {user}
             onPostClick={pID => onPostClick(pID)}
+            renewData={renewData}
           />
         )}
 
@@ -207,6 +211,7 @@ function AppPage() {
             onPostClick={pID => onPostClick(pID)}
             setSortedPosts={setSearchPosts}
             sortedPosts={searchPosts}
+            userCommunityIds={userCommunityIds}
           />
         )}
 
