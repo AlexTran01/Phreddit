@@ -8,9 +8,41 @@ export default function NavBar({
   onHomeClick,
   onCreateCommunityClick,
   onCommunityClick,
-  user
+  user,
+  setError,
 }) {
-    // console.log("user in navBar: ", user);
+
+    const handleHome = (e) => {
+        e.preventDefault();
+        try {
+            onHomeClick();
+        } catch (err) {
+            console.error('NavBar > Home navigation failed', err);
+            setError('Navigation error. Please try again or reload.');
+        }
+  };
+
+    const handleCreate = (e) => {
+        e.preventDefault();
+        if (!user) return;
+        try {
+            onCreateCommunityClick();
+        } catch (err) {
+            console.error('NavBar › Create-Community failed', err);
+            setError('Could not start community creation. Please retry.');
+        }
+    };
+
+    const handleCommunity = (e, id) => {
+        e.preventDefault();
+        try {
+            onCommunityClick(id);
+        } catch (err) {
+            console.error('NavBar › Community navigation failed', err);
+            setError('Unable to load that community. Please try again.');
+        }
+    };
+    
     let userCommunities = null;
     let notUserCommunities = null;
   
@@ -29,7 +61,7 @@ export default function NavBar({
                 id="home-link"
                 // href="/"
                 style={{ backgroundColor: currentView === 'home' ? '#ff4500' : '' }}
-                onClick={e => {e.preventDefault(); onHomeClick();}}
+                onClick={handleHome}
                 >
                     Home
                 </a>
@@ -40,7 +72,7 @@ export default function NavBar({
             {user ?  (<button 
                         id="create-community-btn"
                         style={{ backgroundColor: currentView === 'create-community' ? '#ff4500' : '' }}
-                        onClick={onCreateCommunityClick}
+                        onClick={handleCreate}
                         >Create Community
                     </button>)
             
@@ -60,7 +92,7 @@ export default function NavBar({
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
+                            onClick={e => handleCommunity(e, comm._id)}
                             >
                                 {comm.name}
                             </button>
@@ -80,7 +112,7 @@ export default function NavBar({
                                             ? '#888888'
                                             : ''
                                     }}
-                                    onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
+                                    onClick={e => handleCommunity(e, comm._id)}
                                     >
                                         {comm.name}
                                     </button>
@@ -100,7 +132,7 @@ export default function NavBar({
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
+                            onClick={e => handleCommunity(e, comm._id)}
                             >
                                 {comm.name}
                             </button>

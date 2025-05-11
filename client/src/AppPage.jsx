@@ -18,6 +18,7 @@ import ProfilePage from './components/ProfilePage.jsx';
 function AppPage() {
 
   
+  const [error, setError] = useState(null);
 
   const [user, setUser] = useState(null);
   const [viewUser, setViewUser] = useState(null);
@@ -38,30 +39,32 @@ function AppPage() {
   const [comment, setComment] = useState(null);
   const [searchPosts,setSearchPosts] = useState([]);
   
-  useEffect(() => {
 
-    //get data
-    axios.get('http://localhost:8000/appPage/home')
+  // === initial data+user load ===
+  useEffect(() => {
+    axios.get('http://localhost:8000/appPage/home', {withCredentials: true})
     .then(res => {
-      // console.log(res.data);
       if(res.data){
         setPosts(res.data.posts);
         setComments(res.data.comments);
         setLinkFlairs(res.data.linkFlairs);
         setCommunities(res.data.communities);
-
-        console.log("general data is obtained")
       }
     })
-    .catch(err => {console.log(err);});
-
+    .catch(err => {
+      console.error("Failed loading home data:", err);
+      setError("Unable to load application data. Please try again.");
+    });
     //get user
     axios.get('http://localhost:8000/appPage/me', {withCredentials:true})
-    .then(res => {console.log(res.data);setUser(res.data)})
-    .catch(err => console.log(err))
-
+    .then(res => setUser(res.data))
+    .catch(err => {
+      console.error("Failed loading user profile", err);
+      setError("Unable to load your profile. Please sign in again.");
+    });
   },[]);
 
+  // === refresh on view change ===
   useEffect(() => {
     async function fetchData() {
       await renewData();
@@ -73,15 +76,16 @@ function AppPage() {
   async function renewData(){
     try{
       console.log("renewData is called")
-      const res = await axios.get('http://localhost:8000/appPage/home')
+      const res = await axios.get('http://localhost:8000/appPage/home', {withCredentials:true})
       if(res.data){
         setPosts(res.data.posts);
         setComments(res.data.comments);
         setLinkFlairs(res.data.linkFlairs);
         setCommunities(res.data.communities);
       }
-    }catch(e){
-      console.log(e);
+    }catch(err){
+      console.error("RenewData failed:", err);
+      setError("Network error. Please try again later.");
     }
   }
 
@@ -90,10 +94,12 @@ function AppPage() {
       const res = await axios.get('http://localhost:8000/appPage/me', { withCredentials: true });
       setUser(res.data);
     } catch (err) {
-      console.log(err);
+      console.error("RenewUserData failed:", err);
+      setError("Network error. Please sign in again.");
     }
   }
 
+  // === helper: find post + increment view count ===
   function findPostbyID(pid){
     return posts.find(p => p._id === pid)
   }
@@ -101,19 +107,19 @@ function AppPage() {
   async function onPostClick(pid){
     const p = findPostbyID(pid); 
     if (!p) {
-      console.error("no post for", pid);
+      setError("Selected post not found.");
       return;
     }
     p.views += 1;
     try{
 
-      const res = await axios.post('http://localhost:8000/updatePost', p);
-      console.log("postView incremented:", res.data);
+      const res = await axios.post('http://localhost:8000/updatePost', p, { withCredentials: true });
       setPostID(p._id);
       setCurrentView('post');
 
-    } catch (e){
-      console.log("unable to update view")
+    } catch (err){
+      console.error("Failed to update view count:", err);
+      setError("Could not record post view. Please try again.");
     }
   }
   
@@ -128,8 +134,18 @@ function AppPage() {
     setPostID(null);
   }
   
-  // console.log(user);
+  // === ERROR SCREEN short-circuit ===
+  if (error) {
+    return (
+      <div style={{ padding: '2rem', textAlign: 'center' }}>
+        <h1>Oops!</h1>
+        <p>{error}</p>
+        <button onClick={() => window.location.href = '/'}>Back to Welcome</button>
+      </div>
+    );
+  }
 
+  // === RENDER ===
   return (
     <>
       <Banner
@@ -144,6 +160,7 @@ function AppPage() {
         setUser={setUser}
         renewData={renewData}
         setViewUser={setViewUser}
+        setError={setError} 
       />
 
       <div className="content-wrapper">
@@ -155,6 +172,7 @@ function AppPage() {
           onHomeClick={returnToHome}
           onCreateCommunityClick={() => setCurrentView('create-community')}
           onCommunityClick={_id => {setCurrentCommunityId(_id);console.log("communityId:", _id); setCurrentView('community'); }}
+          setError={setError}
         />
         <main id="main-content">
         

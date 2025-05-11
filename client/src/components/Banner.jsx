@@ -2,12 +2,37 @@ import '../stylesheets/banner.css';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
+import React, { useState } from 'react';
 
-export default function Banner({currentView, setCurrentView, searchValue, setSearchValue, setSortedPosts, posts, comments, user, setUser, setViewUser}){
+export default function Banner({
+    currentView, 
+    setCurrentView, 
+    searchValue, 
+    setSearchValue, 
+    setSortedPosts, 
+    posts, 
+    comments, 
+    user, 
+    setUser, 
+    setViewUser,
+    setError,
+}){
 
+    const [localError, setLocalError] = useState(null);
     const buttonId = currentView === "create-post" ? "create-post-btn-creation-view": "create-post-btn" ;
     const profileButtonID = currentView === "profile" ? "profile-button-clicked" : "profile-button";
     const navigate = useNavigate();
+
+    if (localError) {
+        return (
+            <div className="banner-error">
+                <p> {localError}</p>
+                <button onClick={() => navigate('/', { replace: true })}>
+                    Back to Welcome
+                 </button>
+            </div>
+        );
+    }
 
     function handleClick(){
         if (currentView ==="create-post") return;
@@ -60,8 +85,11 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
             setUser(null);
             navigate("/",{state: { toastMessage: "Logout successful"}});
 
-        } catch (err){
-            toast.error("unable to log out");
+        } catch (e){
+            console.error('Logout failed', e);
+            const msg = 'Could not log out. Please try again.';
+            setLocalError(msg);
+            if (setError) setError(msg);
         }
     }
 
