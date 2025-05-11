@@ -492,28 +492,28 @@ app.post('/appPage/deleteComment', authenticateJWT, async function (req, res) {
     const voterId   = req.userId;
   
     try {
-      const [voter, comment] = await Promise.all([
-        User.findById(voterId),
-        Comment.findById(commentId).populate('commentedBy')  
-      ]);
-      if (!voter || !comment) return res.status(404).send('Not found');
+      const comment = await Comment.findById(commentId)  ;
+      const user = await User.findOne({_id: comment.commentedBy});
+    
+      if (!user || !comment) return res.status(404).send('Not found');
   
-      if (voter.karma < 50) return res.status(403).send('Reputation >= 50 required');
+      if (user.karma < 50) return res.status(403).send('Reputation >= 50 required');
   
       if (comment.voters.includes(voterId)) return res.status(403).send('Already voted');
   
       if (vote === 'up') {
         comment.positiveVoteCount++;
-        comment.commentedBy.karma += 5;
+        user.karma += 5;
       } else if (vote === 'down') {
         comment.negativeVoteCount++;
-        comment.commentedBy.karma -= 10;
+        user.karma -= 10;
       } else {
         return res.status(400).send('vote must be "up" or "down"');
       }
   
       comment.voters.push(voterId);
-      await Promise.all([comment.save(), comment.commentedBy.save()]);
+      await comment.save() ;
+      await user.save();
   
       const netVotes = comment.positiveVoteCount - comment.negativeVoteCount;
       res.json({ votes: netVotes, newKarma: comment.commentedBy.karma });
@@ -531,10 +531,10 @@ app.post("/posts/:id/vote", authenticateJWT, async (req, res) => {
   const postId = req.params.id;      
 
   try {
-    const [user, post] = await Promise.all([
-      User.findById(userId),
-      Post.findById(postId)
-    ]);
+    const post = await Post.findById(postId);
+
+    const user = await User.findOne({_id: post.postedBy})
+
     if (!user || !post) {
       return res.status(404).json({ error: "User or post not found" });
     }
@@ -560,7 +560,8 @@ app.post("/posts/:id/vote", authenticateJWT, async (req, res) => {
 
     post.voters.push(userId);
 
-    await Promise.all([post.save(), user.save()]);
+    await post.save();
+    await user.save();
 
     return res.json({
       votes: post.positiveVoteCount - post.negativeVoteCount,
