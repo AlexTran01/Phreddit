@@ -35,6 +35,7 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
     }
 
     function handleCommentsClick(){
+        // console.log(comments.filter(cmt=>(user.commentIDs.includes(cmt._id))));
         setList(comments.filter(cmt=>(user.commentIDs.includes(cmt._id))));
         setListChoice("comments");
     }
@@ -69,13 +70,14 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
     }
 
     function postClick(pID){
+        console.log("pID", pID)
         setPostID(pID);
         setCurrentView("create-post");
     }
 
     function cmtClick(cmtID){
         setCommentID(cmtID);
-        setCurrentView("create-comment");
+        setCurrentView("new-comment-page");
     }
 
     function userClick(user){
@@ -92,16 +94,24 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
 
     async function handleDeleteUser(user){
         try{
-            const res = await axios.post("http://localhost:8000/appPage/deleteUser");
+            const res = await axios.post("http://localhost:8000/appPage/deleteUser", user, {withCredentials: true});
             if(res.data){
-                toast.success(res.data)
-                setCurrentView("profile")
+                toast.success(res.data.message)
+                handleUsersClicked();
             }else 
                 return toast.error(res.data);
         }catch(e){
             toast.error(e.response?.data?.message || "unknown error")
         }
     }
+
+    async function confirm(func, message){
+        const userConfirmed = window.confirm(message);
+        if (userConfirmed) {
+            await func();
+  }
+    }
+
 
     return (<>
         <div className="user-header-container">
@@ -127,21 +137,21 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
                 
                
                 {listChoice === "communities" && list.length !== 0 && <ul className="profile-community-list">
-                        {list.map((com)=>(<li key={com.id} onClick={()=>communityClick(com.id)}>
+                        {list.map((com)=>(<li key={com._id} onClick={()=>communityClick(com._id)}>
                         <p className="profile-community-header">{com.name}</p>
                     </li>))}
                     </ul>}
 
                 {listChoice === "posts" && list.length !== 0 && <ul className="profile-post-list">
-                        {list.map((post)=>(<li key={post.id} onClick={()=>postClick(post.id)}>
+                        {list.map((post)=>(<li key={post._id} onClick={()=>postClick(post._id)}>
                         <p className="profile-post-header">{post.title}</p>
                     </li>))}
                 </ul>
                 }
 
                 {listChoice === "comments" && list.length !== 0 && <ul className="profile-comment-list">
-                    {list.map((cmt)=>(<li key={cmt.id} onClick={()=>cmtClick(cmt.id)} >
-                        <p className="user-comment-header">{posts.find(post => (cmt.parentPost.id === post.id)).title}</p>
+                    {list.map((cmt)=>(<li key={cmt._id} onClick={()=>cmtClick(cmt._id)} >
+                        <p className="user-comment-header">{posts.find(post => (cmt.parentPost.toString() === post._id.toString())).title}</p>
                         <p>
                             {getContentWithLink(cmt.content).slice(0,20)}
                             {getContentWithLink(cmt.content).length>20 && '...'}
@@ -150,13 +160,13 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
                 </ul>}
 
                 {listChoice === "users" && list.length !== 0 && <ul className="profile-user-list">
-                    {list.map((user)=>(<li key={user.id} onClick={()=>(userClick(user))}>
-                        <div className="user-information-container">
-                            <p id="user-first-last-name" className="user-comment-header">{user.firstName.charAt(0).toUpperCase() + user.firstName.substring(1).toLowerCase()} {user.lastName.charAt(0).toUpperCase() + user.lastName.substring(1).toLowerCase()}</p>
-                            <p id="user-email">Email: {user.username}</p>
-                            <p id="user-reputation">Reputation: {user.karma}</p>
+                    {list.map((user1)=>(<li key={user1._id} >
+                        <div className="user-information-container" onClick={()=>(userClick(user1))}>
+                            <p id="user-first-last-name" className="user-comment-header">{user1.firstName.charAt(0).toUpperCase() + user1.firstName.substring(1).toLowerCase()} {user1.lastName.charAt(0).toUpperCase() + user1.lastName.substring(1).toLowerCase()}</p>
+                            <p id="user-email">Email: {user1.username}</p>
+                            <p id="user-reputation">Reputation: {user1.karma}</p>
                         </div>
-                        <button className="button delete-user-button" onClick={()=>handleDeleteUser(user)}>Delete</button>
+                        {user1._id.toString() !== user._id.toString() && <button className="button delete-user-button" onClick={() => confirm(() => handleDeleteUser(user1), `Are you sure you want to delete ${user1.firstName} ${user1.lastName}?`)}>Delete</button>}
                     </li>))}
                 </ul>}
             </div>

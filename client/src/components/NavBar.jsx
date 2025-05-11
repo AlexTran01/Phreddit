@@ -8,48 +8,16 @@ export default function NavBar({
   onHomeClick,
   onCreateCommunityClick,
   onCommunityClick,
-  user,
-  setError,
+  user
 }) {
-
-    const handleHome = (e) => {
-        e.preventDefault();
-        try {
-            onHomeClick();
-        } catch (err) {
-            console.error('NavBar > Home navigation failed', err);
-            setError('Navigation error. Please try again or reload.');
-        }
-  };
-
-    const handleCreate = (e) => {
-        e.preventDefault();
-        if (!user) return;
-        try {
-            onCreateCommunityClick();
-        } catch (err) {
-            console.error('NavBar › Create-Community failed', err);
-            setError('Could not start community creation. Please retry.');
-        }
-    };
-
-    const handleCommunity = (e, id) => {
-        e.preventDefault();
-        try {
-            onCommunityClick(id);
-        } catch (err) {
-            console.error('NavBar › Community navigation failed', err);
-            setError('Unable to load that community. Please try again.');
-        }
-    };
-    
+    // console.log("user in navBar: ", user);
     let userCommunities = null;
     let notUserCommunities = null;
   
     if(user){
-        console.log("user.communityIDs:",user.communityIDs)
+        // console.log("user.communityIDs:",user.communityIDs)
         userCommunities = communities.filter(com => user.communityIDs.includes(com._id.toString()));
-        console.log("user Communities:",userCommunities)
+        // console.log("user Communities:",userCommunities)
         notUserCommunities = communities.filter(com => !(user.communityIDs.includes(com._id.toString())))
         
     }
@@ -61,7 +29,7 @@ export default function NavBar({
                 id="home-link"
                 // href="/"
                 style={{ backgroundColor: currentView === 'home' ? '#ff4500' : '' }}
-                onClick={handleHome}
+                onClick={e => {e.preventDefault(); onHomeClick();}}
                 >
                     Home
                 </a>
@@ -72,7 +40,7 @@ export default function NavBar({
             {user ?  (<button 
                         id="create-community-btn"
                         style={{ backgroundColor: currentView === 'create-community' ? '#ff4500' : '' }}
-                        onClick={handleCreate}
+                        onClick={onCreateCommunityClick}
                         >Create Community
                     </button>)
             
@@ -92,7 +60,7 @@ export default function NavBar({
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => handleCommunity(e, comm._id)}
+                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
                             >
                                 {comm.name}
                             </button>
@@ -112,7 +80,7 @@ export default function NavBar({
                                             ? '#888888'
                                             : ''
                                     }}
-                                    onClick={e => handleCommunity(e, comm._id)}
+                                    onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
                                     >
                                         {comm.name}
                                     </button>
@@ -132,7 +100,7 @@ export default function NavBar({
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => handleCommunity(e, comm._id)}
+                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
                             >
                                 {comm.name}
                             </button>

@@ -46,7 +46,7 @@ export default function WelcomePage(){
 
 
     return (
-        <div className="content-container">
+        <div className="welcome-content-container">
             <h1> Welcome to Phreddit</h1>
             <ToastContainer pauseOnHover={false} autoClose={2000} position="top-right"/>
             <div className="user-input">

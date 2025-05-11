@@ -13,8 +13,12 @@ export function PostPage({
     setCommentPost, 
     setComment,
     isGuest = false,
-    user
+    user,
+    users
 }){
+
+    const creator = users.find(user => user._id.toString() === post.postedBy.toString());
+    const creatorName = creator.firstName.charAt(0).toUpperCase() + creator.firstName.substring(1).toLowerCase() +" "+  creator.lastName.charAt(0).toUpperCase() + creator.lastName.substring(1).toLowerCase();
 
     const [votes, setVotes] = useState(
         (post.positiveVoteCount || 0) - (post.negativeVoteCount || 0)
@@ -60,7 +64,7 @@ export function PostPage({
         return null;
     }
     const community = findCommunityForPost(post._id);
-    console.log("mathced community", community);
+    // console.log("mathced community", community);
     
     if(!community){
         return <p>Community Not Found</p>;
@@ -118,7 +122,7 @@ export function PostPage({
         <>
         <div className="content-header" style={{ borderBottom: '1px solid rgb(0, 0, 0)' }}>
             <div className="content-header-1st-line">{findCommunityForPost(post._id)?.name ?? 'Unknown Community' } | {timeSince(post.postedDate)}</div>
-            <div className="content-header-2nd-line">Posted by: {post.postedBy}</div>
+            <div className="content-header-2nd-line">Posted by: {creatorName}</div>
             <div className="content-header-3rd-line"><h2 className="content-header-title">{post.title}</h2></div>
             {lf && flair && (
                 <div className="post-flair">{flair.content}</div>
@@ -183,6 +187,7 @@ export function PostPage({
         setComment={setComment}
         CmtSort={CmtSort}
         getCmtArray={getCmtArray}
+        users={users}
         user={user}
         />
 

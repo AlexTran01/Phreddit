@@ -1,7 +1,7 @@
 import { extractLink } from "../utils/extractLink";
 import React from 'react';
 
-export function PostList({  userCommunityIds = [], sortedPosts, onPostClick, comments, communities,linkFlairs, timeSince}){
+export function PostList({  userCommunityIds = [], sortedPosts, onPostClick, comments, communities,linkFlairs, timeSince,users}){
 
     const [myPosts, otherPosts] = React.useMemo(() => {
         const mine = [];
@@ -39,11 +39,14 @@ export function PostList({  userCommunityIds = [], sortedPosts, onPostClick, com
         const commentCount = post.commentIDs ? countComments(post.commentIDs, comments) : 0;
         const contentPreview = getContentWithLink(post.content).slice(0, 80) + (getContentWithLink(post.content).length > 80 ? '...' : '');
         const voteCount = (post.positiveVoteCount || 0) - (post.negativeVoteCount || 0);
+        const creator = users.find(user => user._id.toString() === post.postedBy.toString());
+        const creatorName = creator.firstName.charAt(0).toUpperCase() + creator.firstName.substring(1).toLowerCase() +" "+  creator.lastName.charAt(0).toUpperCase() + creator.lastName.substring(1).toLowerCase();
+
 
         return (
             <div className="post-item" onClick={() => onPostClick(post._id)}>
                 <div className="post-topline">
-                    {community?.name ?? 'Unknown community'} | {post.postedBy} | {timeSince(post.postedDate)}
+                    {community?.name ?? 'Unknown community'} | {creatorName} | {timeSince(post.postedDate)}
                 </div>
                 <div className="post-title">{post.title}</div>
                 {flair && <div className="post-flair">{flair.content}</div>}

@@ -38,12 +38,14 @@ app.get("/appPage/home", async function (req, res) {
     const links = await LinkFlair.find();
     const communities = await Community.find();
     const comments = await Comment.find();
+    const users = await User.find({} , {_id:true, firstName: true, lastName:true})
     
     res.status(200).json({
       posts : posts,
       linkFlairs : links,
       communities : communities,
       comments : comments,
+      users: users
     });
 
   }catch(e){
@@ -93,9 +95,10 @@ app.post("/appPage/logout", authenticateJWT, async function(req, res) {
 app.get("/appPage/getUsers", authenticateJWT, async function(req, res){
   console.log("getuser is called");
   const userId = req.userId;
+  // console.log(userId);
   try{
     const admin = await User.findOne({_id: userId});
-
+    // console.log(admin);
     if(!admin){
       return res.status(404).json({message: "no admin found"});
     } 
@@ -113,61 +116,189 @@ app.get("/appPage/getUsers", authenticateJWT, async function(req, res){
 
 })
 
-app.post("/appPage/getUsers", authenticateJWT, async function(req, res){
+app.post("/appPage/deleteUser", authenticateJWT, async function(req, res){
   try{
-    const res = await User.deleteOne({_id: req.userId})
+    console.log("delete user is called")
+    // console.log(req.userId)
+    const admin = await User.findOne({_id: req.userId});
 
+    if (admin.role === "admin"){
+      console.log("admin verified");
+      const deleteUser = await User.findOne({_id: req.body._id});
+      // console.log("deleteUser", deleteUser);
+
+      //update Community:
+      for( const comID of deleteUser.communityIDs ){
+        const community = await Community.findOne({_id: comID});
+        // console.log("communit", community);
+        // if(community.creator.toString() === deleteUser._id.toString()){
+        //   community.creator = null;
+        // }
+        community.memberCount = community.memberCount - 1;
+        community.members = community.members.filter(mem=>mem.toString() !== deleteUser._id.toString());
+        await community.save();
+      }
+
+      //delete Comment:
+      for(const commentID of deleteUser.commentIDs){
+        // console.log("commentID:", commentID);
+        const comment = await Comment.findOne({_id: commentID});
+        // console.log(comment);
+        await deleteComment(comment);
+      }
+
+      //delete POsts:
+      for(const postID of deleteUser.postIDs){
+        const post = await Post.findOne({_id: postID});
+        await deletePost(post);
+      }
+
+      await User.deleteOne({_id: deleteUser._id});
+      
+      admin.userIDs = admin.userIDs.filter(id => id.toString() !== deleteUser._id.toString());
+      await admin.save();
+      console.log("end!!!");
+
+      return res.status(200).json({message: "User deleted"})
+    }else 
+
+    return res.status(500).json({message: "Not admin"});
+   
   }catch(e){
+    console.log(e);
     return res.status(500).json({message: "unable to delete user."});
   }
 })
 
+app.post("/appPage/deletePost", authenticateJWT, async function(req,res){
+  console.log("deletePost called");
+  try{
+    const post = req.body.post;
+    console.log(post);
+    await deletePost(post);
+    return res.status(200).json({message: "post deleted"});
+
+  }catch(e){
+    console.log(e);
+    return res.status(500).json({message: "unable to deletePost"});
+  }
+  
+})
+
+//delete Post call.
+async function deletePost(post){
+  console.log("post:", post);
+
+  //update Community:
+  console.log("post.communityID:",post.communityID )
+  const community = await Community.findOne({_id: post.communityID});
+  console.log(community);
+  community.postIDs = community.postIDs.filter(id => id.toString() !== post._id.toString());
+  await community.save(); 
+
+  //delete comment
+  for(const commentID of post.commentIDs){
+    const comment = await Comment.findOne({_id: commentID});
+    await deleteComment(comment);
+  }
+
+  await Post.deleteOne({_id: post._id});
+}
+
+//delete Comment:
+async function deleteComment(comment){
+  if (!comment) {
+    return;
+  }
+
+  //updatePost:
+  if(comment.parentPost){
+    const parentPost = await Post.findOne({_id: comment.parentPost});
+    parentPost.commentIDs = parentPost.commentIDs.filter(id => id.toString() !== comment._id.toString());
+    await parentPost.save();
+  }
+
+  //update creator: 
+  const creator = await User.findOne({_id: comment.commentedBy});
+  creator.commentIDs = creator.commentIDs.filter(id => id.toString() !== comment._id.toString());
+  await creator.save();
+
+  //delete Comment:
+  for(const commentID of comment.commentIDs){
+    const comment = await Comment.findOne({_id: commentID});
+    await deleteComment(comment);
+  }
+
+  await Comment.deleteOne({_id: comment._id});
+
+}
+
 app.post("/createPost", authenticateJWT, async function(req, res) {
-
   const { postInfo, linkFlairContent } = req.body;
-
   const userId = req.userId;
-console.log("⏺️  Received /createPost body:", req.body);
-console.log("⏺️  req.user:", req.userId);
 
-  const newPost = new Post({
-    communityID: postInfo.communityID, 
-    title: postInfo.title,
-    content: postInfo.content,
-    postedBy: userId,
-    postedDate: new Date(postInfo.postedDate),
-    commentIDs: [],
-    views: 0,
-    linkFlairID: undefined,
-  });
+  console.log("⏺️  Received /createPost body:", req.body);
 
   try {
-    let flairDoc;
+    let flairDoc = null;
 
     if (linkFlairContent) {
+      // Check if it's a string content, not an ObjectId
       flairDoc = await LinkFlair.findOne({ content: linkFlairContent });
       if (!flairDoc) {
         flairDoc = new LinkFlair({ content: linkFlairContent });
         await flairDoc.save();
       }
-
-      newPost.linkFlairID = flairDoc._id;
     }
 
-    await newPost.save();
+    const linkFlairID = flairDoc ? flairDoc._id : undefined;
 
-    console.log("— adding post to community:", postInfo.communityID);
+    if (postInfo._id) {
+      //  Updating an existing post
+      const updatedPost = await Post.findByIdAndUpdate(
+        postInfo._id,
+        {
+          ...postInfo,
+          linkFlairID
+        },
+        { new: true, runValidators: true }
+      );
 
-    await Community.findByIdAndUpdate(
-      postInfo.communityID,
-      { $push: { postIDs: newPost._id } }
-    );
+      if (!updatedPost) return res.status(404).send("Post not found");
 
-    res.send(newPost._id);
+      return res.status(200).send(updatedPost._id.toString());
+    } else {
+      //  Creating a new post
+      const newPost = new Post({
+        communityID: postInfo.communityID,
+        title: postInfo.title,
+        content: postInfo.content,
+        postedBy: userId,
+        postedDate: new Date(postInfo.postedDate),
+        commentIDs: [],
+        views: 0,
+        linkFlairID
+      });
+
+      await newPost.save();
+
+      //  Add post to user
+      await User.findByIdAndUpdate(
+        userId,
+        { $push: { postIDs: newPost._id } }
+      );
     
+      //  Add post to community
+      await Community.findByIdAndUpdate(
+        postInfo.communityID,
+        { $push: { postIDs: newPost._id } }
+      );
+    
+      return res.send(newPost._id);
+    }
   } catch (e) {
     console.error("Error during /createPost:", e);
-    res.status(500).send("Server error", e.message);
+    res.status(500).send("Server error");
   }
 });
 
@@ -190,76 +321,209 @@ app.post("/updatePost", async function(req, res){
   
 })
 
-app.post("/createComment", async function(req, res){
-  const {cmtInfo, pComment, post} = req.body;
-  
-  const newCmt = new Comment(cmtInfo);
+app.post("/createComment", authenticateJWT, async function(req, res) {
+  const { cmtInfo, pComment, post } = req.body;
+  const userId = req.userId;
 
-  try{
-    await newCmt.save();
-    console.log("comment saved");
+  try {
+    let newCmt;
 
-    // when the comment is for a post
-    if(!pComment){
-      const parentPost = await Post.findById(post._id);
-      if (!parentPost) {
-        return res.status(404).send("Post not found");
+    // UPDATE EXISTING COMMENT
+    if (cmtInfo._id) {
+      newCmt = await Comment.findByIdAndUpdate(
+        cmtInfo._id,
+        { content: cmtInfo.content, commentedDate: new Date() },
+        { new: true, runValidators: true }
+      );
+
+      if (!newCmt) {
+        return res.status(404).send("Comment not found");
       }
+
+      console.log("comment updated");
+      return res.status(200).send(newCmt._id);
+    }
+
+    // CREATE NEW COMMENT
+    newCmt = new Comment({
+      ...cmtInfo,
+      commentedBy: userId
+    });
+
+    let parentPost;
+
+    if (!pComment) {
+      parentPost = await Post.findById(post._id);
+      if (!parentPost) return res.status(404).send("Post not found");
+
+      newCmt.parentPost = parentPost._id;
+      await newCmt.save();
 
       parentPost.commentIDs.push(newCmt._id);
       await parentPost.save();
-      console.log("parent post updated");
+    } else {
+      const parentComment = await Comment.findById(pComment._id);
+      if (!parentComment) return res.status(404).send("Parent comment not found");
 
-    //when the comment is for another comment
-    }else{
-       const parentComment = await Comment.findById(pComment._id);
-       if (!parentComment) {
-         return res.status(404).send("Parent comment not found");
-       }
- 
-       parentComment.commentIDs.push(newCmt._id);
-       await parentComment.save();
-       console.log("parent comment updated");
+      parentPost = await Post.findById(parentComment.parentPost);
+      if (!parentPost) return res.status(404).send("Parent post not found");
+
+      newCmt.parentPost = parentPost._id;
+      newCmt.parentComment = parentComment._id;
+
+      await newCmt.save();
+
+      parentComment.commentIDs.push(newCmt._id);
+      await parentComment.save();
     }
 
+    const user = await User.findById(userId);
+    if (user) {
+      user.commentIDs.push(newCmt._id);
+      await user.save();
+    }
+
+    console.log("New comment created");
     return res.status(200).send(newCmt._id);
 
-  }catch(err){
-    console.error("unable to create comment", err);
-    return res.status(500).send("unable to save comment");
+  } catch (err) {
+    console.error(" Error creating/updating comment", err);
+    return res.status(500).send("Error processing comment");
   }
-})
+});
 
 app.post("/createCommunity", authenticateJWT, async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { name, description, communityID } = req.body;
 
-    const user = await User.findOne({_id: req.userId});
-
-    if(!user){
-      return res.status(404).json({error: "user not found"});
+    const user = await User.findOne({ _id: req.userId });
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
     }
 
-    const community = await Community.create({
-      name: name,
-      description: description,
+    if (communityID) {
+      // Update existing community
+      const existing = await Community.findById(communityID);
+      if (!existing) {
+        return res.status(404).json({ error: "Community not found" });
+      }
+
+      // Optionally, verify if current user is the creator
+      if (existing.creator.toString() !== req.userId.toString()) {
+        return res.status(403).json({ error: "Not authorized to edit this community" });
+      }
+
+      existing.name = name;
+      existing.description = description;
+      await existing.save();
+
+      return res.status(200).json(existing);
+    }
+
+    // Create new community
+    const newCommunity = await Community.create({
+      name,
+      description,
       creator: req.userId,
-      members:[req.userId],
+      members: [req.userId],
     });
 
-    user.communityIDs.push(community);
-    await user.save()
+    user.communityIDs.push(newCommunity._id);
+    await user.save();
 
-    return res.status(201).json(community);
+    return res.status(201).json(newCommunity);
 
   } catch (err) {
     if (err.code === 11000) {
       return res.status(409).json({ error: "Name already in use." });
     }
-    
     return res.status(500).json({ error: err.message });
   }
 });
+
+
+app.post('/deleteCommunity', authenticateJWT, async (req, res) => {
+  try {
+    const { communityID } = req.body;
+
+    const community = await Community.findById(communityID).populate('postIDs');
+    if (!community) return res.status(404).json({ error: "Community not found" });
+
+    // delete all post inside.
+    for (const post of community.postIDs) {
+      await deletePost(post); 
+    }
+
+    //Remove community from creator and all members
+    const users = await User.find({ communityIDs: communityID });
+
+    for (const user of users) {
+      user.communityIDs = user.communityIDs.filter(id => id.toString() !== communityID.toString());
+
+      // clean up postIDs that belonged to this community
+      user.postIDs = user.postIDs.filter(pid => !community.postIDs.includes(pid.toString()));
+      await user.save();
+    }
+
+    //  Finally delete the community
+    await Community.deleteOne({ _id: communityID });
+
+    res.status(200).json({ message: "commnity Deleted" });
+  } catch (e) {
+    console.error("Failed to delete community:", e);
+    res.status(500).json({ error: "Server error deleting community" });
+  }
+});
+
+app.post('/appPage/deleteComment', authenticateJWT, async function (req, res) {
+  try{
+    const comment = req.body.comment;
+    await deleteComment(comment);
+    return res.status(200).json({message: "comment deleted"});
+
+  }catch(e){
+    console.log(e);
+    return res.status(500).json({message: "unable to delete Comment"})
+  }});
+
+  app.post('/comments/:id/vote', authenticateJWT, async (req, res) => {
+    const commentId = req.params.id;
+    const { vote }  = req.body;            
+    const voterId   = req.userId;
+  
+    try {
+      const [voter, comment] = await Promise.all([
+        User.findById(voterId),
+        Comment.findById(commentId).populate('commentedBy')  
+      ]);
+      if (!voter || !comment) return res.status(404).send('Not found');
+  
+      if (voter.karma < 50) return res.status(403).send('Reputation >= 50 required');
+  
+      if (comment.voters.includes(voterId)) return res.status(403).send('Already voted');
+  
+      if (vote === 'up') {
+        comment.positiveVoteCount++;
+        comment.commentedBy.karma += 5;
+      } else if (vote === 'down') {
+        comment.negativeVoteCount++;
+        comment.commentedBy.karma -= 10;
+      } else {
+        return res.status(400).send('vote must be "up" or "down"');
+      }
+  
+      comment.voters.push(voterId);
+      await Promise.all([comment.save(), comment.commentedBy.save()]);
+  
+      const netVotes = comment.positiveVoteCount - comment.negativeVoteCount;
+      res.json({ votes: netVotes, newKarma: comment.commentedBy.karma });
+  
+    } catch (err) {
+      console.error(err);
+      res.status(500).send('Server error');
+    }
+  });
+
 
 app.post("/posts/:id/vote", authenticateJWT, async (req, res) => {
   const { vote } = req.body;         
@@ -306,44 +570,6 @@ app.post("/posts/:id/vote", authenticateJWT, async (req, res) => {
   } catch (err) {
     console.error("Vote error:", err);
     return res.status(500).json({ error: "Server error" });
-  }
-});
-
-app.post('/comments/:id/vote', authenticateJWT, async (req, res) => {
-  const commentId = req.params.id;
-  const { vote }  = req.body;            
-  const voterId   = req.userId;
-
-  try {
-    const [voter, comment] = await Promise.all([
-      User.findById(voterId),
-      Comment.findById(commentId).populate('commentedBy')  
-    ]);
-    if (!voter || !comment) return res.status(404).send('Not found');
-
-    if (voter.karma < 50) return res.status(403).send('Reputation >= 50 required');
-
-    if (comment.voters.includes(voterId)) return res.status(403).send('Already voted');
-
-    if (vote === 'up') {
-      comment.positiveVoteCount++;
-      comment.commentedBy.karma += 5;
-    } else if (vote === 'down') {
-      comment.negativeVoteCount++;
-      comment.commentedBy.karma -= 10;
-    } else {
-      return res.status(400).send('vote must be "up" or "down"');
-    }
-
-    comment.voters.push(voterId);
-    await Promise.all([comment.save(), comment.commentedBy.save()]);
-
-    const netVotes = comment.positiveVoteCount - comment.negativeVoteCount;
-    res.json({ votes: netVotes, newKarma: comment.commentedBy.karma });
-
-  } catch (err) {
-    console.error(err);
-    res.status(500).send('Server error');
   }
 });
 
@@ -430,6 +656,47 @@ app.post('/login', async (req, res) => {
 
   }
 });
+
+app.post("/appPage/jointCommunity", authenticateJWT, async function(req, res){
+  const com = req.body.community;
+
+  try{
+    const user = await User.findOne({_id: req.userId});
+    const community = await Community.findOne({_id: com._id})
+
+    community.members.push(user._id);
+    community.memberCount++;
+    await community.save();
+
+    user.communityIDs.push(community._id);
+    await user.save();
+
+    return res.status(200).json({message: "user joined"});
+  }catch(e){
+    return res.status(500).json({message: "unable to joint Community"});
+  }
+
+})
+
+app.post("/appPage/leaveCommunity", authenticateJWT, async function(req, res){
+  const com = req.body.community;
+
+  try{
+    const user = await User.findOne({_id: req.userId});
+    const community = await Community.findOne({_id: com._id})
+
+    community.members = community.members.filter(id => id.toString() !== user._id.toString());
+    community.memberCount--;
+    await community.save();
+
+    user.communityIDs = user.communityIDs.filter(id => id.toString() !== community._id.toString());
+    await user.save();
+
+    return res.status(200).json({message: "user leaved"});
+  }catch(e){
+    return res.status(500).json({message: "unable to leave Community"});
+  }
+})
 
 const server = app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}...`);

@@ -12,6 +12,7 @@ export function CommentSection({
     getCmtArray, 
     CmtSort,
     user,
+    users
 }){
 
     const isGuest = !user;
@@ -19,6 +20,13 @@ export function CommentSection({
         setCurrentView("new-comment-page");
         setComment(comment);
     }
+
+    function getCreatorName(id){
+        const creator = users.find(user => user._id.toString() === id.toString());
+        const creatorName = creator.firstName.charAt(0).toUpperCase() + creator.firstName.substring(1).toLowerCase() +" "+  creator.lastName.charAt(0).toUpperCase() + creator.lastName.substring(1).toLowerCase();
+        return creatorName;
+    }
+    
 
     CmtSort(cmtArray);
 
@@ -60,7 +68,7 @@ export function CommentSection({
                 <div key={comment.id}>
                     <div className={"comment-at-depth-"+depth} style={{borderLeft: '2px solid rgb(138, 137, 137)', paddingLeft: '1rem', marginBottom: '1rem'}}>
                         <div className="comment-first-line"> 
-                            {comment.commentedBy} | {timeSince(comment.commentedDate)}
+                            {getCreatorName(comment.commentedBy)} | {timeSince(comment.commentedDate)}
                             {' | Votes: '}{votes}
                         </div>
                         <div className="comment-second-line">{extractLink(comment.content).map((ct, i)=>{
@@ -95,6 +103,7 @@ export function CommentSection({
                         setComment={setComment}
                         getCmtArray={getCmtArray}
                         CmtSort={CmtSort}
+                        users={users}
                         user={user}
                     />
                 </div>

@@ -3,7 +3,7 @@ export function SortButton({posts, setSortedPosts, allComments}){
     function findLatestCommentDate(comment) {
         let latest = new Date(comment.commentedDate);
         comment.commentIDs.forEach(childID => {
-        const child = allComments.find(c => c.commentID === childID);
+        const child = allComments.find(c => c._id.toString() === childID.toString());
         if (child) {
             const childDate = findLatestCommentDate(child);
         if (childDate > latest) latest = childDate;
@@ -15,7 +15,7 @@ export function SortButton({posts, setSortedPosts, allComments}){
     function getLatestCommentDate(post) {
         let latest = new Date(post.postedDate);
         post.commentIDs.forEach(cid => {
-        const comment = allComments.find(c => c.commentID === cid);
+        const comment = allComments.find(c => c._id.toString() === cid.toString());
         if (comment) {
             const commentDate = findLatestCommentDate(comment);
             if (commentDate > latest) latest = commentDate;

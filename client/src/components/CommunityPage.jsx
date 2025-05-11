@@ -3,23 +3,36 @@ import timeSince from '../utils/timeSince';
 import '../stylesheets/community-page.css';
 import { SortButton } from './SortButton';
 import { extractLink } from '../utils/extractLink';
+import { ToastContainer, toast } from 'react-toastify';
+import axios from 'axios';
 
 export default function CommunityPage({
     community,
     posts = [],
     comments = [],
     linkFlairs = [],
-    onPostClick
+    onPostClick,
+    users,
+    user,
+    setCurrentView
 }) {
  
-    console.log(community)
-
     function countComments(ids, comments) {
         return ids.reduce((total, id) => {
           const c = comments.find(c => c._id === id);
           return total + 1 + (c ? countComments(c.commentIDs, comments) : 0);
         }, 0);
     }
+
+    function getCreatorName(id){
+        const creator = users.find(user => user._id.toString() === id.toString());
+        if(!creator)
+            return "N/a"
+        const creatorName = creator.firstName.charAt(0).toUpperCase() + creator.firstName.substring(1).toLowerCase() +" "+  creator.lastName.charAt(0).toUpperCase() + creator.lastName.substring(1).toLowerCase();
+        return creatorName;
+    }
+
+    const creatorName = getCreatorName(community.creator);
 
     const [filteredPosts, setFilteredPosts] = useState([]);
 
@@ -33,8 +46,33 @@ export default function CommunityPage({
     const postCount = community.postIDs.length;
     const memberCount = community.memberCount;
 
+    const isJoin = community.members.includes(user?._id.toString());
+    
+    async function handleJoin() {
+        try{
+            const res = await axios.post("http://localhost:8000/appPage/jointCommunity",{community: community},{withCredentials: true})
+            toast.success(res.data?.message);
+            setCurrentView("home");
+        }catch(e){
+            console.log(e);
+            toast.error(e.response?.data?.message || "unknown error")
+        }
+    }
+
+    async function handleLeave(){
+        try{
+            const res = await axios.post("http://localhost:8000/appPage/leaveCommunity",{community: community},{withCredentials: true})
+            toast.success(res.data?.message);
+            setCurrentView("home");
+        }catch(e){
+            console.log(e);
+            toast.error(e.response?.data?.message || "unknown error")
+        }
+    }
+
     return (
         <div>
+            <ToastContainer pauseOnHover={false} autoClose={2000} position="top-right"/>
             <div className="community-header-container">
                 <h2>{community.name}</h2>
                 <p style={{fontWeight: 700}}>{
@@ -49,8 +87,10 @@ export default function CommunityPage({
                 )}</p>
                 <div className="desc-created-and-sort">
                     <div className="desc-created">
-                        <p>Created {createdStr}</p>
+                        <p>Created {createdStr} by {creatorName}</p>
                         <p>{postCount} posts | {memberCount} members</p>
+                        {isJoin && user && <button className='button' style={{marginLeft:"0"}} onClick={handleLeave}>Leave Community</button>}
+                        {!isJoin && user && <button className='button' style={{marginLeft:"0"}} onClick={handleJoin}>Join Community</button>}
                     </div>
                     <SortButton posts={filteredPosts} setSortedPosts={setFilteredPosts} allComments={comments}/>
                 </div>
@@ -71,7 +111,7 @@ export default function CommunityPage({
                     >
 
                         <div className="post-topline">
-                            {post.postedBy} | {timeSince(post.postedDate)}
+                            {getCreatorName(post.postedBy)} | {timeSince(post.postedDate)}
                         </div>
                         <div className="post-title">{post.title}</div>
                         {flairObj && <div className="post-flair">{flairObj.content}</div>}
