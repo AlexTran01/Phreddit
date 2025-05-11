@@ -36,7 +36,7 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
                         //check searchKey in comment section.
                         else{
                             for (const cmt of post.commentIDs){
-                                const comment = comments.find((c) => c.id === cmt);
+                                const comment = comments.find((c) => c._id === cmt);
                                 if(comment.content.toLowerCase().includes(key) && (!isAdded)){
                                     tempArray.push(post);
                                     isAdded = true;

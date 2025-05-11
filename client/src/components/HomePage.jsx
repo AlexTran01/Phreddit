@@ -18,7 +18,6 @@ export default function HomePage({ user, posts = [], communities = [], linkFlair
         <section>
             <div className="home-header-container">
                 <h2>All Posts</h2>
-                {/* <SortButton posts={posts} setSortedPosts={setSortedPosts} allComments={comments} /> */}
                 <SortButton 
                     posts={posts} 
                     setSortedPosts={setSortedPosts} 

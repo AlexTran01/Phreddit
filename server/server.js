@@ -225,6 +225,7 @@ console.log("⏺️  Received /createPost body:", req.body);
 console.log("⏺️  req.user:", req.userId);
 
   const newPost = new Post({
+    communityID: postInfo.communityID, 
     title: postInfo.title,
     content: postInfo.content,
     postedBy: userId,
@@ -256,11 +257,11 @@ console.log("⏺️  req.user:", req.userId);
       { $push: { postIDs: newPost._id } }
     );
 
-    res.send(newPost.id);
+    res.send(newPost._id);
     
   } catch (e) {
     console.error("Error during /createPost:", e);
-    res.status(500).send("Server error");
+    res.status(500).send("Server error", e.message);
   }
 });
 

@@ -119,7 +119,7 @@ export default function NewPostPage({ communities, linkFlairs, onDone, postID, p
             <select value={flair} onChange={e => setFlair(e.target.value)}>
                 <option value="">Create New/None</option>
                 {linkFlairs.map(f => (
-                    <option key={f.id} value={f.content}>{f.content}</option>
+                    <option key={f._id} value={f.content}>{f.content}</option>
                 ))}
             </select>
             <input
