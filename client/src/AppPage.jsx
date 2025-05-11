@@ -235,6 +235,8 @@ function AppPage() {
             setCommentPost={setCommentPost}
             setComment={setComment}
             users={users}
+            isGuest={user == null}
+            user={user}
             >
           </PostPage>
         )}
@@ -278,7 +280,7 @@ function AppPage() {
             setCurrentView("community"); 
             setCommunityID(null);
           }}
-          
+          user={user}
           />
         )}
 

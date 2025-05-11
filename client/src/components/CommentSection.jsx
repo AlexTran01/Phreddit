@@ -1,8 +1,21 @@
 import timeSince from "../utils/timeSince";
 import { extractLink } from "../utils/extractLink";
+import axios from "axios";
+import { useState } from "react";
 
-export function CommentSection({cmtArray, comments, depth, setCurrentView, setComment, getCmtArray, CmtSort, users}){
+export function CommentSection({
+    cmtArray, 
+    comments, 
+    depth, 
+    setCurrentView, 
+    setComment, 
+    getCmtArray, 
+    CmtSort,
+    user,
+    users
+}){
 
+    const isGuest = !user;
     function onReplyClick(comment){
         setCurrentView("new-comment-page");
         setComment(comment);
@@ -17,13 +30,47 @@ export function CommentSection({cmtArray, comments, depth, setCurrentView, setCo
 
     CmtSort(cmtArray);
 
+    const [votesMap, setVotesMap] = useState(
+        Object.fromEntries(cmtArray.map(c => [c._id, c.positiveVoteCount - c.negativeVoteCount]))
+    );
+    const [busyMap, setBusyMap] = useState({});
+
+    async function handleVote(commentId, type) {
+        const comment = comments.find(c => c._id === commentId);
+        const hasVoted = comment.voters?.includes(user?._id);
+        const canVote  = user && user.karma >= 50 && !hasVoted;
+        if (!canVote || busyMap[commentId]) return;
+
+        setBusyMap(m => ({ ...m, [commentId]: true }));
+        try {
+            const res = await axios.post(
+            `http://localhost:8000/comments/${commentId}/vote`,
+            { vote: type },
+            { withCredentials: true }
+        );
+            setVotesMap(m => ({ ...m, [commentId]: res.data.votes }));
+        } catch {
+            alert("Just only vote on each comment once");
+        } finally {
+            setBusyMap(m => ({ ...m, [commentId]: false }));
+        }
+    }
+
 
     return(
         <div className="comment-section" style={{marginLeft: `${depth}rem`}}>
-            {cmtArray.map(comment=> (
-                <div key={comment._id}>
+            {cmtArray.map(comment=> {
+                const votes    = votesMap[comment._id];
+                const isBusy   = busyMap[comment._id];
+                const hasVoted = comment.voters?.includes(user?._id);
+                const canVote  = user && user.karma >= 50 && !hasVoted;
+            return (
+                <div key={comment.id}>
                     <div className={"comment-at-depth-"+depth} style={{borderLeft: '2px solid rgb(138, 137, 137)', paddingLeft: '1rem', marginBottom: '1rem'}}>
-                        <div className="comment-first-line"> {getCreatorName(comment.commentedBy)} | {timeSince(comment.commentedDate)}</div>
+                        <div className="comment-first-line"> 
+                            {getCreatorName(comment.commentedBy)} | {timeSince(comment.commentedDate)}
+                            {' | Votes: '}{votes}
+                        </div>
                         <div className="comment-second-line">{extractLink(comment.content).map((ct, i)=>{
                             if (ct.type === "text"){
                                 return (<span key={i}>{ct.content}</span>);
@@ -32,9 +79,20 @@ export function CommentSection({cmtArray, comments, depth, setCurrentView, setCo
                             }
                         })}</div>
                         <div className="comment-third-line">
-                            <button className="reply-btn" onClick={() => onReplyClick(comment)}>
-                                Reply
-                            </button>
+                            <button disabled={!canVote || isBusy} onClick={() => handleVote(comment._id, 'up')}>▲</button>
+                            <button disabled={!canVote || isBusy} onClick={() => handleVote(comment._id, 'down')}>▼</button>
+                            {isGuest ? (
+                                <button className="btn-guest-view" disabled>
+                                    Reply
+                                </button>
+                            ) : (
+                                <button
+                                    className="reply-btn"
+                                    onClick={() => onReplyClick(comment)}
+                                >
+                                    Reply
+                                </button>
+                            )}
                         </div>
                     </div>
                     <CommentSection
@@ -46,10 +104,11 @@ export function CommentSection({cmtArray, comments, depth, setCurrentView, setCo
                         getCmtArray={getCmtArray}
                         CmtSort={CmtSort}
                         users={users}
+                        user={user}
                     />
                 </div>
-                
-            ))}
+            );
+})}
 
         </div>
     );

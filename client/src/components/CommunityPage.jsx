@@ -25,6 +25,9 @@ export default function CommunityPage({
     }
 
     function getCreatorName(id){
+        //return "" if no creataeduser
+        if(!id)
+            return "N/a"
         const creator = users.find(user => user._id.toString() === id.toString());
         const creatorName = creator.firstName.charAt(0).toUpperCase() + creator.firstName.substring(1).toLowerCase() +" "+  creator.lastName.charAt(0).toUpperCase() + creator.lastName.substring(1).toLowerCase();
         return creatorName;
@@ -117,7 +120,9 @@ export default function CommunityPage({
                             {post.content.slice(0,80)}{post.content.length>80 && '...'}
                         </div>
                         <div className="post-stats">
-                            Views: {post.views} | Comments: {countComments(post.commentIDs, comments)}
+                            Views: {post.views} | 
+                            {' | '}Comments: {countComments(post.commentIDs, comments)}
+                            {' | '}Votes: {(post.positiveVoteCount||0) - (post.negativeVoteCount||0)}
                         </div>
                     </div>
                 );

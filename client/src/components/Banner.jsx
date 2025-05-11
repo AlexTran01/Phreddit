@@ -7,7 +7,6 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
 
     const buttonId = currentView === "create-post" ? "create-post-btn-creation-view": "create-post-btn" ;
     const profileButtonID = currentView === "profile" ? "profile-button-clicked" : "profile-button";
-    // const creatorName =;
     const navigate = useNavigate();
 
     function handleClick(){

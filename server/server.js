@@ -302,7 +302,7 @@ app.post("/createPost", authenticateJWT, async function(req, res) {
   }
 });
 
-app.post("/updatePost", authenticateJWT, async function(req, res){
+app.post("/updatePost", async function(req, res){
   const postInfo = req.body;
   try{
     const updatedPost = await Post.findByIdAndUpdate(postInfo._id, postInfo, {new: true, runValidators: true } );
@@ -441,6 +441,7 @@ app.post("/createCommunity", authenticateJWT, async (req, res) => {
   }
 });
 
+
 app.post('/deleteCommunity', authenticateJWT, async (req, res) => {
   try {
     const { communityID } = req.body;
@@ -483,6 +484,92 @@ app.post('/appPage/deleteComment', authenticateJWT, async function (req, res) {
   }catch(e){
     console.log(e);
     return res.status(500).json({message: "unable to delete Comment"})
+  }});
+
+  app.post('/comments/:id/vote', authenticateJWT, async (req, res) => {
+    const commentId = req.params.id;
+    const { vote }  = req.body;            
+    const voterId   = req.userId;
+  
+    try {
+      const [voter, comment] = await Promise.all([
+        User.findById(voterId),
+        Comment.findById(commentId).populate('commentedBy')  
+      ]);
+      if (!voter || !comment) return res.status(404).send('Not found');
+  
+      if (voter.karma < 50) return res.status(403).send('Reputation >= 50 required');
+  
+      if (comment.voters.includes(voterId)) return res.status(403).send('Already voted');
+  
+      if (vote === 'up') {
+        comment.positiveVoteCount++;
+        comment.commentedBy.karma += 5;
+      } else if (vote === 'down') {
+        comment.negativeVoteCount++;
+        comment.commentedBy.karma -= 10;
+      } else {
+        return res.status(400).send('vote must be "up" or "down"');
+      }
+  
+      comment.voters.push(voterId);
+      await Promise.all([comment.save(), comment.commentedBy.save()]);
+  
+      const netVotes = comment.positiveVoteCount - comment.negativeVoteCount;
+      res.json({ votes: netVotes, newKarma: comment.commentedBy.karma });
+  
+    } catch (err) {
+      console.error(err);
+      res.status(500).send('Server error');
+    }
+  });
+
+
+app.post("/posts/:id/vote", authenticateJWT, async (req, res) => {
+  const { vote } = req.body;         
+  const userId = req.userId;    
+  const postId = req.params.id;      
+
+  try {
+    const [user, post] = await Promise.all([
+      User.findById(userId),
+      Post.findById(postId)
+    ]);
+    if (!user || !post) {
+      return res.status(404).json({ error: "User or post not found" });
+    }
+
+    if (user.karma < 50) {
+      return res.status(403).json({ error: "Must have rep ≥ 50 to vote" });
+    }
+
+    post.voters = post.voters || [];
+    if (post.voters.includes(userId)) {
+      return res.status(403).json({ error: "Already voted on this post" });
+    }
+
+    if (vote === "up") {
+      post.positiveVoteCount++;
+      user.karma += 5;           
+    } else if (vote === "down") {
+      post.negativeVoteCount++;
+      user.karma -= 10;          
+    } else {
+      return res.status(400).json({ error: "Vote must be 'up' or 'down'" });
+    }
+
+    post.voters.push(userId);
+
+    await Promise.all([post.save(), user.save()]);
+
+    return res.json({
+      votes: post.positiveVoteCount - post.negativeVoteCount,
+      newReputation: user.karma
+    });
+
+  } catch (err) {
+    console.error("Vote error:", err);
+    return res.status(500).json({ error: "Server error" });
   }
 });
 

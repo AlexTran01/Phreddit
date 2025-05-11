@@ -1,14 +1,56 @@
 import timeSince from "../utils/timeSince";
 import { CommentSection } from "./CommentSection";
 import { extractLink } from "../utils/extractLink";
+import axios from "axios";
+import { useState } from "react";
 
-export function PostPage({post, communities, linkFlairs, comments, setCurrentView, setCommentPost, setComment, users}){
-
-    // console.log("post id:", post._id);
-    // console.log("communities", communities);
+export function PostPage({
+    post, 
+    communities, 
+    linkFlairs, 
+    comments, 
+    setCurrentView, 
+    setCommentPost, 
+    setComment,
+    isGuest = false,
+    user,
+    users
+}){
 
     const creator = users.find(user => user._id.toString() === post.postedBy.toString());
     const creatorName = creator.firstName.charAt(0).toUpperCase() + creator.firstName.substring(1).toLowerCase() +" "+  creator.lastName.charAt(0).toUpperCase() + creator.lastName.substring(1).toLowerCase();
+
+    const [votes, setVotes] = useState(
+        (post.positiveVoteCount || 0) - (post.negativeVoteCount || 0)
+    );
+    const [isVoting, setIsVoting] = useState(false);
+    const hasAlreadyVoted = post.voters?.includes(user?._id);
+    const canVote = !!user && user.karma >= 50 && !hasAlreadyVoted;
+    
+    async function handleVote(type) {
+        console.log("handleVote called with:", { type, canVote, isVoting, user });
+        if (!canVote || isVoting) return;
+        setIsVoting(true);
+        try {
+            const res = await axios.post(
+                `http://localhost:8000/posts/${post._id}/vote`,
+                { vote: type },
+                { withCredentials: true }
+            );
+            setVotes(res.data.votes);
+        } catch (e) {
+            console.error("Vote error", e);
+            alert("Just only vote once");
+        } finally {
+            setIsVoting(false);
+        }
+    }
+
+    console.log("PostPage data", {
+        user,
+        karma: user?.karma,
+        postVoters: post.voters,
+    });
 
     
     function findCommunityForPost(postID) {
@@ -94,13 +136,46 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
                     }
                 } 
             )}</div>
-            <div className="content-header-6th-line">Views: {post.views} | Comments: {cmtCount(post.commentIDs)}</div>
+            <div className="content-header-6th-line">
+                Views: {post.views} 
+                {` | Comments : ${cmtCount(post.commentIDs)}`}
+                {` | Votes: ${votes}`}
+            </div>
+            {isGuest ? (
+                <div className="vote-controls">
+                    <span>Vote: </span>
+                    <button className="vote-guest-view" disabled>▲</button>
+                    <button className="vote-guest-view" disabled>▼</button>
+                </div>
+            ) : (
+                <div className="vote-controls">
+                    <span>Vote: </span>
+                    <button 
+                        className="vote-btn"
+                        disabled={!canVote || isVoting}
+                        onClick={() => handleVote("up")}
+                    >
+                        ▲
+                    </button>
+                    <button 
+                        className="vote-btn"
+                        disabled={!canVote || isVoting}
+                        onClick={() => handleVote("down")}
+                    >
+                        ▼
+                    </button>
+                </div>
+            )}
             <div className="content-header-7th-line">
-                <button 
-                    className="button comment-button" 
-                    onClick={()=>commentClick(post)} 
-                    >Add a comment
-                </button>
+                {isGuest ? (
+                    <button className="btn-guest-view" disabled>
+                        Add a comment
+                    </button>
+                ) : (
+                    <button className="button comment-button" onClick={() => commentClick(post)}>
+                        Add a comment
+                    </button>
+                )}
             </div>
         </div>
 
@@ -113,8 +188,8 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
         CmtSort={CmtSort}
         getCmtArray={getCmtArray}
         users={users}
+        user={user}
         />
-        
 
         </>
         
