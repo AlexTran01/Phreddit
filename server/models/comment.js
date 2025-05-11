@@ -38,8 +38,13 @@ const CommentSchema = new Schema({
   positiveVoteCount:{
     type: Number,
     default: 0
+  },
+  voters: [
+  {
+    type: Schema.Types.ObjectId,
+    ref: 'User'
   }
-}, {
+  ]}, {
   timestamps: true 
 });
 

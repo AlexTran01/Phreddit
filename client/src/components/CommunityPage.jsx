@@ -79,7 +79,9 @@ export default function CommunityPage({
                             {post.content.slice(0,80)}{post.content.length>80 && '...'}
                         </div>
                         <div className="post-stats">
-                            Views: {post.views} | Comments: {countComments(post.commentIDs, comments)}
+                            Views: {post.views} | 
+                            {' | '}Comments: {countComments(post.commentIDs, comments)}
+                            {' | '}Votes: {(post.positiveVoteCount||0) - (post.negativeVoteCount||0)}
                         </div>
                     </div>
                 );

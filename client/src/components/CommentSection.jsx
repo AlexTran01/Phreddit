@@ -1,5 +1,7 @@
 import timeSince from "../utils/timeSince";
 import { extractLink } from "../utils/extractLink";
+import axios from "axios";
+import { useState } from "react";
 
 export function CommentSection({
     cmtArray, 
@@ -20,15 +22,46 @@ export function CommentSection({
 
     CmtSort(cmtArray);
 
+    const [votesMap, setVotesMap] = useState(
+        Object.fromEntries(cmtArray.map(c => [c._id, c.positiveVoteCount - c.negativeVoteCount]))
+    );
+    const [busyMap, setBusyMap] = useState({});
+
+    async function handleVote(commentId, type) {
+        const comment = comments.find(c => c._id === commentId);
+        const hasVoted = comment.voters?.includes(user?._id);
+        const canVote  = user && user.karma >= 50 && !hasVoted;
+        if (!canVote || busyMap[commentId]) return;
+
+        setBusyMap(m => ({ ...m, [commentId]: true }));
+        try {
+            const res = await axios.post(
+            `http://localhost:8000/comments/${commentId}/vote`,
+            { vote: type },
+            { withCredentials: true }
+        );
+            setVotesMap(m => ({ ...m, [commentId]: res.data.votes }));
+        } catch {
+            alert("Just only vote on each comment once");
+        } finally {
+            setBusyMap(m => ({ ...m, [commentId]: false }));
+        }
+    }
+
 
     return(
         <div className="comment-section" style={{marginLeft: `${depth}rem`}}>
-            {cmtArray.map(comment=> (
+            {cmtArray.map(comment=> {
+                const votes    = votesMap[comment._id];
+                const isBusy   = busyMap[comment._id];
+                const hasVoted = comment.voters?.includes(user?._id);
+                const canVote  = user && user.karma >= 50 && !hasVoted;
+            return (
                 <div key={comment.id}>
                     <div className={"comment-at-depth-"+depth} style={{borderLeft: '2px solid rgb(138, 137, 137)', paddingLeft: '1rem', marginBottom: '1rem'}}>
                         <div className="comment-first-line"> 
                             {comment.commentedBy} | {timeSince(comment.commentedDate)}
-                            {' | Votes: '}{comment.positiveVoteCount - comment.negativeVoteCount}
+                            {' | Votes: '}{votes}
                         </div>
                         <div className="comment-second-line">{extractLink(comment.content).map((ct, i)=>{
                             if (ct.type === "text"){
@@ -38,6 +71,8 @@ export function CommentSection({
                             }
                         })}</div>
                         <div className="comment-third-line">
+                            <button disabled={!canVote || isBusy} onClick={() => handleVote(comment._id, 'up')}>▲</button>
+                            <button disabled={!canVote || isBusy} onClick={() => handleVote(comment._id, 'down')}>▼</button>
                             {isGuest ? (
                                 <button className="btn-guest-view" disabled>
                                     Reply
@@ -63,8 +98,8 @@ export function CommentSection({
                         user={user}
                     />
                 </div>
-                
-            ))}
+            );
+})}
 
         </div>
     );
