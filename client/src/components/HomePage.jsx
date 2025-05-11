@@ -7,7 +7,7 @@ import { PostList } from './PostList';
 export default function HomePage({ user, posts = [], communities = [], linkFlairs = [], comments = [], onPostClick, users}){
     
     const userCommunityIds = user?.communityIDs || [];
-    const [sortKey, setSortKey] = useState("Newest");
+    const [sortKey] = useState("Newest");
     const [sortedPosts, setSortedPosts] = useState([]);
 
     useEffect(() => {

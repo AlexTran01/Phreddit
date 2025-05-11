@@ -21,8 +21,6 @@ export default function WelcomePage(){
 
     async function handleLogin() {
         //send to backend
-        const tempUsername = username;
-        const tempPassword = password;
         setPassword("");
         setUsername("");
 
@@ -35,6 +33,7 @@ export default function WelcomePage(){
                     withCredentials: true
                 });
            
+            toast.success(res.data.message);
             navigate("/appPage");
 
 

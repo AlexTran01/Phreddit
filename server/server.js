@@ -583,6 +583,15 @@ app.post("/signup", async (req, res) => {
       return res.status(400).json({ error: "All fields are required." });
     }
 
+    if (
+      password.toLowerCase().includes(firstName.toLowerCase()) ||
+      password.toLowerCase().includes(lastName.toLowerCase()) ||
+      password.toLowerCase().includes(username.toLowerCase())
+)   {
+      return res.status(500).json({ error: "Password cannot contain your name or email." });
+}
+
+
     const passwordHash = await bcrypt.hash(password, 10);
 
     const newUser = await User.create({
@@ -619,6 +628,7 @@ app.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Username and password required.' });
     }
 
+
     const user = await User.findOne({ username });
     // console.log(user);
 
@@ -641,13 +651,12 @@ app.post('/login', async (req, res) => {
 
     res.cookie('token', token, {
       httpOnly: true,
-      // For development, set sameSite to 'Lax' or 'Strict' and avoid 'secure: true'
       sameSite: 'Lax', // or 'Strict'
       maxAge: 12 * 60 * 60 * 1000, // 12 hours
       // Avoid using 'secure: true' for local development unless you're using https
-      secure: false // Only set 'secure: true' if you're using https in development or production
+      secure: false 
     }).status(200).json({
-      username: user.username
+      message: "login Successful"
     });
     
   } catch (err) {

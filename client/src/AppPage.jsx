@@ -42,14 +42,12 @@ function AppPage() {
     //get data
     axios.get('http://localhost:8000/appPage/home')
     .then(res => {
-      // console.log(res.data);
       if(res.data){
         setPosts(res.data.posts);
         setComments(res.data.comments);
         setLinkFlairs(res.data.linkFlairs);
         setCommunities(res.data.communities);
         setUsers(res.data.users);
-        // console.log(res.data.users);
         console.log("general data is obtained")
       }
     })
@@ -64,9 +62,6 @@ function AppPage() {
 
   useEffect(() => {
     async function fetchData() {
-      // setPostID(null);
-      // setCommunityID(null);
-      // setCommentID(null);
       await renewData();
       await renewUserData();
     }

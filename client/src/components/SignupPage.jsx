@@ -57,7 +57,7 @@ export default function SignUpPage(){
     }
     return(
         <>
-            <div className="content-container">
+            <div className="welcome-content-container" id="sign-up-container">
             <h1> Sign Up</h1>
             <ToastContainer pauseOnHover={false} autoClose={4000} position="top-right"/>
             <div className="user-input username-input">
