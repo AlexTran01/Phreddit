@@ -221,6 +221,7 @@ function AppPage() {
             setSortedPosts={setSearchPosts}
             sortedPosts={searchPosts}
             userCommunityIds={userCommunityIds}
+            users = {users}
           />
         )}
 
