@@ -17,8 +17,6 @@ import ProfilePage from './components/ProfilePage.jsx';
 
 function AppPage() {
 
-  
-
   const [user, setUser] = useState(null);
   const [viewUser, setViewUser] = useState(null);
   const userCommunityIds = user?.communityIDs || [];
@@ -26,6 +24,7 @@ function AppPage() {
   const [comments, setComments] = useState([]);
   const [linkFlairs, setLinkFlairs] = useState([]);
   const [communities, setCommunities] = useState([]);
+  const [users, setUsers] = useState([]);
 
   const [postID, setPostID] = useState(null);
   const [communityID, setCommunityID] = useState(null);
@@ -49,7 +48,8 @@ function AppPage() {
         setComments(res.data.comments);
         setLinkFlairs(res.data.linkFlairs);
         setCommunities(res.data.communities);
-
+        setUsers(res.data.users);
+        // console.log(res.data.users);
         console.log("general data is obtained")
       }
     })
@@ -82,6 +82,7 @@ function AppPage() {
         setComments(res.data.comments);
         setLinkFlairs(res.data.linkFlairs);
         setCommunities(res.data.communities);
+        setUsers(res.data.users);
       }
     }catch(e){
       console.log(e);
@@ -98,7 +99,7 @@ function AppPage() {
   }
 
   function findPostbyID(pid){
-    return posts.find(p => p._id === pid)
+    return posts.find(p => p._id.toString() === pid.toString())
   }
 
   async function onPostClick(pid){
@@ -109,8 +110,7 @@ function AppPage() {
     }
     p.views += 1;
     try{
-
-      const res = await axios.post('http://localhost:8000/updatePost', p);
+      const res = await axios.post('http://localhost:8000/updatePost', p, {withCredentials: true});
       console.log("postView incremented:", res.data);
       setPostID(p._id);
       setCurrentView('post');
@@ -170,6 +170,7 @@ function AppPage() {
             comments={comments}
             onPostClick={pID => onPostClick(pID)}
             user = {user}
+            users={users}
           />
         }
 
@@ -188,19 +189,23 @@ function AppPage() {
               }
             }}
             postID={postID}
+            setCurrentView={setCurrentView}
+            user={user}
           />
         )}
 
         {/* CommunityPage */}
         {currentView === 'community' && (
           <CommunityPage
-            community = {communities.find(c => c._id === currentCommunityId)}
+            community = {communities.find(c => c._id.toString() === currentCommunityId)}
             posts = {posts}
             comments = {comments}
             linkFlairs = {linkFlairs}
             user = {user}
             onPostClick={pID => onPostClick(pID)}
             renewData={renewData}
+            users={users}
+            setCurrentView={setCurrentView}
           />
         )}
 
@@ -229,6 +234,7 @@ function AppPage() {
             setCurrentView={setCurrentView}
             setCommentPost={setCommentPost}
             setComment={setComment}
+            users={users}
             >
           </PostPage>
         )}
@@ -244,8 +250,17 @@ function AppPage() {
             setCurrentView={setCurrentView}
             setCommentPost={setCommentPost}
             setComment={setComment}
-            onDone={() => {renewData(); setCurrentView("post");}}
+            onDone={async () => {
+              await renewData();
+              setCurrentView("post"); 
+              setCommentID(null);
+              if(commentID){
+                setPostID(comments.find(com => com._id.toString() === commentID.toString()).parentPost)
+              }
+            }}
             commentID={commentID}
+            setPostID={setPostID}
+            setCommentID={setCommentID}
             />
         )}
 
@@ -257,7 +272,13 @@ function AppPage() {
           setCurrentView ={setCurrentView} 
           setCurrentCommunityId ={setCurrentCommunityId}
           communityID={communityID}
-          onCreate={async ()=>{ await renewData(); await renewUserData(); setCurrentView("community")}}
+          setCommunityID={setCommunityID}
+          onCreate={async () => {
+            await renewData();
+            setCurrentView("community"); 
+            setCommunityID(null);
+          }}
+          
           />
         )}
 

@@ -2,10 +2,13 @@ import timeSince from "../utils/timeSince";
 import { CommentSection } from "./CommentSection";
 import { extractLink } from "../utils/extractLink";
 
-export function PostPage({post, communities, linkFlairs, comments, setCurrentView, setCommentPost, setComment}){
+export function PostPage({post, communities, linkFlairs, comments, setCurrentView, setCommentPost, setComment, users}){
 
-    console.log("post id:", post._id);
-    console.log("communities", communities);
+    // console.log("post id:", post._id);
+    // console.log("communities", communities);
+
+    const creator = users.find(user => user._id.toString() === post.postedBy.toString());
+    const creatorName = creator.firstName.charAt(0).toUpperCase() + creator.firstName.substring(1).toLowerCase() +" "+  creator.lastName.charAt(0).toUpperCase() + creator.lastName.substring(1).toLowerCase();
 
     
     function findCommunityForPost(postID) {
@@ -19,7 +22,7 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
         return null;
     }
     const community = findCommunityForPost(post._id);
-    console.log("mathced community", community);
+    // console.log("mathced community", community);
     
     if(!community){
         return <p>Community Not Found</p>;
@@ -77,7 +80,7 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
         <>
         <div className="content-header" style={{ borderBottom: '1px solid rgb(0, 0, 0)' }}>
             <div className="content-header-1st-line">{findCommunityForPost(post._id)?.name ?? 'Unknown Community' } | {timeSince(post.postedDate)}</div>
-            <div className="content-header-2nd-line">Posted by: {post.postedBy}</div>
+            <div className="content-header-2nd-line">Posted by: {creatorName}</div>
             <div className="content-header-3rd-line"><h2 className="content-header-title">{post.title}</h2></div>
             {lf && flair && (
                 <div className="post-flair">{flair.content}</div>
@@ -108,7 +111,10 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
         setCurrentView={setCurrentView} 
         setComment={setComment}
         CmtSort={CmtSort}
-        getCmtArray={getCmtArray}/>
+        getCmtArray={getCmtArray}
+        users={users}
+        />
+        
 
         </>
         

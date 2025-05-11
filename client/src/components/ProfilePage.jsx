@@ -35,6 +35,7 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
     }
 
     function handleCommentsClick(){
+        // console.log(comments.filter(cmt=>(user.commentIDs.includes(cmt._id))));
         setList(comments.filter(cmt=>(user.commentIDs.includes(cmt._id))));
         setListChoice("comments");
     }
@@ -76,7 +77,7 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
 
     function cmtClick(cmtID){
         setCommentID(cmtID);
-        setCurrentView("create-comment");
+        setCurrentView("new-comment-page");
     }
 
     function userClick(user){
@@ -150,7 +151,7 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
 
                 {listChoice === "comments" && list.length !== 0 && <ul className="profile-comment-list">
                     {list.map((cmt)=>(<li key={cmt._id} onClick={()=>cmtClick(cmt._id)} >
-                        <p className="user-comment-header">{posts.find(post => (cmt.parentPost._id.toString() === post._id.toString())).title}</p>
+                        <p className="user-comment-header">{posts.find(post => (cmt.parentPost.toString() === post._id.toString())).title}</p>
                         <p>
                             {getContentWithLink(cmt.content).slice(0,20)}
                             {getContentWithLink(cmt.content).length>20 && '...'}

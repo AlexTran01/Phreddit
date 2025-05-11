@@ -1,45 +1,71 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { checkLinkFormat } from "../utils/checkLinkFormat";
 import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 
-export function CreateCommunityPage({communities, setCommunities, setCurrentView, setCurrentCommunityId, onCreate}){
+export function CreateCommunityPage({communities, setCommunities, setCurrentView, setCurrentCommunityId, onCreate, communityID}){
 
     const[cName, setCName] = useState("");
     const[cDes, setCDes] = useState("");
 
-    async function handleOnClick(){
-        if(cName.length === 0 || cDes.length === 0){
-            window.alert("please fill in the require fields");
-            return;
-        }
+    // let currentCommunity = null
 
-        if(!checkLinkFormat(cDes)){
-          window.alert("please follow the link format");
-          return;  
+    useEffect(() => {
+        if (!communityID) return; 
+      
+        const currentCommunity = communities.find(com => com._id.toString() === communityID.toString());
+        if (currentCommunity) {
+          setCName(currentCommunity.name);
+          setCDes(currentCommunity.description);
         }
-
+      }, [communityID, communities]);
+      
+    async function handleOnClick() {
+        if (cName.length === 0 || cDes.length === 0) {
+          window.alert("Please fill in the required fields");
+          return;
+        }
+      
+        if (!checkLinkFormat(cDes)) {
+          window.alert("Please follow the link format");
+          return;
+        }
+      
         const community = {
-            name: cName,
-            description: cDes,
-        }
-        
-        try{
-            const res = await axios.post('http://localhost:8000/createCommunity', community, {withCredentials: true});
-            console.log("community created", res.data);
-
-            communities.push(community);
-            // setCommunities(communities);
-            // setCurrentView("community");
-            await onCreate();
-            setCurrentCommunityId(res.data._id);
-            
-
-        }catch (e){
-            console.log("unable to create the community",e);
-            toast.error(e.response?.data?.error);
+          name: cName,
+          description: cDes,
+          communityID: communityID || undefined  
+        };
+      
+        try {
+          const res = await axios.post('http://localhost:8000/createCommunity', community, { withCredentials: true });
+          console.log("Community saved", res.data);
+      
+          await onCreate()
+        //   setCommunityID(null);
+          setCurrentCommunityId(res.data._id);
+        } catch (e) {
+          console.log("Unable to create/update community", e);
+          toast.error(e.response?.data?.error);
         }
     }
+      
+
+    async function handleDeleteCommunity() {
+        if (!window.confirm("Are you sure you want to delete this community? This action cannot be undone.")) return;
+      
+        try {
+          const res = await axios.post('http://localhost:8000/deleteCommunity', { communityID }, { withCredentials: true });
+          console.log("Community deleted", res.data);
+          
+          setCurrentCommunityId(null);
+          setCurrentView("profile");
+        } catch (e) {
+          console.log("Failed to delete community:", e);
+          toast.error("Failed to delete community.");
+        }
+      }
+      
 
     return(
         <div className="new-community-page-container">
@@ -67,6 +93,7 @@ export function CreateCommunityPage({communities, setCommunities, setCurrentView
 
             <button className="engender-button" onClick={handleOnClick}>Engender Community</button>
 
+            {communityID && <button className="button" onClick={handleDeleteCommunity}> Delete Community</button>}
         </div>
     
     );

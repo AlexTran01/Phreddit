@@ -7,6 +7,7 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
 
     const buttonId = currentView === "create-post" ? "create-post-btn-creation-view": "create-post-btn" ;
     const profileButtonID = currentView === "profile" ? "profile-button-clicked" : "profile-button";
+    // const creatorName =;
     const navigate = useNavigate();
 
     function handleClick(){
@@ -82,7 +83,7 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
         <>
         <div id = "banner">
             <div className="banner-left">
-                <p id="site-title"  onClick={handleLogoClick}>phreddit</p>
+                <p id="site-title" onClick={handleLogoClick}>phreddit</p>
             </div>
             
             <ToastContainer pauseOnHover={false} autoClose={2000} position="top-right"/>
@@ -101,7 +102,7 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
                 {user ? (<>
                             <button id={buttonId} onClick={handleClick}>Create Post</button>
                             <button id="log-out-button" onClick={handleLogoClick}>Log out</button>
-                            <button className='button' id={profileButtonID} onClick={handleProfileClick}>{user.firstName}</button>
+                            <button className='button' id={profileButtonID} onClick={handleProfileClick}>{user.firstName.charAt(0).toUpperCase() + user.firstName.substring(1).toLowerCase()}</button>
                         </>)
                       : (<>
                             <button id="create-post-btn-guest-view">Create Post</button>

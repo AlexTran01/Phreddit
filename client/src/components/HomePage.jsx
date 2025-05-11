@@ -4,7 +4,7 @@ import '../stylesheets/home-header.css';
 import { SortButton } from './SortButton';
 import { PostList } from './PostList';
 
-export default function HomePage({ user, posts = [], communities = [], linkFlairs = [], comments = [], onPostClick}){
+export default function HomePage({ user, posts = [], communities = [], linkFlairs = [], comments = [], onPostClick, users}){
     
     const userCommunityIds = user?.communityIDs || [];
     const [sortKey, setSortKey] = useState("Newest");
@@ -39,6 +39,7 @@ export default function HomePage({ user, posts = [], communities = [], linkFlair
                 communities={communities} 
                 linkFlairs={linkFlairs} 
                 timeSince={timeSince}
+                users={users}
             />
 
         </section>
