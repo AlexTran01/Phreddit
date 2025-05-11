@@ -25,7 +25,7 @@ export default function ProfilePage({user, posts, communities, comments, setCurr
     const isAdmin = user.userIDs.length !== 0;
 
     function handleCommunitiesClick(){
-        setList(communities.filter(com =>(user.communityIDs.includes(com._id))))
+        setList(communities.filter(com => (com.creator.toString() === user._id.toString())));
         setListChoice("communities");
     }
     

@@ -3,20 +3,13 @@ import { SortButton } from "./SortButton";
 import timeSince from "../utils/timeSince";
 import React, { useEffect, useState } from 'react'
 
-export function SearchPage({keyWord, posts, comments, communities, linkFlairs, onPostClick, setSortedPosts, sortedPosts, userCommunityIds}){
+export function SearchPage({keyWord, posts, comments, communities, linkFlairs, onPostClick, setSortedPosts, sortedPosts, userCommunityIds, users}){
 
     const matches = posts.filter(p =>
         p.title.toLowerCase().includes(keyWord.toLowerCase()) ||
         p.content.toLowerCase().includes(keyWord.toLowerCase())
     );
 
-    // useEffect(() => {
-    //     setSortedPosts(
-    //         [...matches].sort(
-    //             (a, b) => new Date(b.postedDate) - new Date(a.postedDate)
-    //         )
-    //     );
-    // }, [matches, setSortedPosts]);
 
     return (
         <>
@@ -48,6 +41,7 @@ export function SearchPage({keyWord, posts, comments, communities, linkFlairs, o
                         communities={communities} 
                         linkFlairs={linkFlairs} 
                         timeSince={timeSince}
+                        users={users}
                     />
                 )}
             </div>

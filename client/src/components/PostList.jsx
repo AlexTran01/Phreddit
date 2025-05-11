@@ -1,7 +1,7 @@
 import { extractLink } from "../utils/extractLink";
 import React from 'react';
 
-export function PostList({  userCommunityIds = [], sortedPosts, onPostClick, comments, communities,linkFlairs, timeSince,users}){
+export function PostList({  userCommunityIds = [], sortedPosts, onPostClick, comments, communities,linkFlairs, timeSince, users}){
 
     const [myPosts, otherPosts] = React.useMemo(() => {
         const mine = [];
