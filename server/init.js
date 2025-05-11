@@ -59,7 +59,7 @@ function createPost(postObj) {
         content: postObj.content,
         postedBy: postObj.postedBy,
         postedDate: postObj.postedDate,
-        // communityID: postObj.communityID,
+        communityID: postObj.communityID,
         views: postObj.views,
         linkFlairID: postObj.linkFlairID,
         commentIDs: postObj.commentIDs,
@@ -112,6 +112,12 @@ async function updateUserPostIDs(userRef, postRef){
 //     post.communityID = communityRef;
 //     return await post.save();
 // }
+
+async function updateCommunityPostIDs(comRef, postRef){
+    const com = await CommunityModel.findOne({_id: comRef});
+    com.postIDs.push(postRef);
+    return await com.save();
+}
 
 async function updateUserCommunityIDs(userRef, communityRef){
     const user = await UserModel.findOne({_id: userRef});
@@ -296,6 +302,40 @@ async function initializeDB() {
     await updateCommentParentComment(commentRef3, commentRef1);
     // await updateUserCommentIDs(userRef1, commentRef1);
     
+    
+    // community objects
+    const community1 = {// community object 1
+        communityID: 'community1',
+        name: 'Am I the Jerk?',
+        description: 'A practical application of the principles of justice.',
+        postIDs: [],
+        startDate: new Date('August 10, 2014 04:18:00'),
+        creator: userRef2,
+        members: [userRef2],
+        memberCount: 1,
+    };
+    let communityRef1 = await createCommunity(community1);
+    await updateUserCommunityIDs(userRef2, communityRef1);
+    // await updateUserCommunityIDs(userRef1, communityRef1);
+    // await updatePostCommunityID(postRef1, communityRef1);
+    
+
+
+    const community2 = { // community object 2
+        communityID: 'community2',
+        name: 'The History Channel',
+        description: 'A fantastical reimagining of our past and present.',
+        postIDs: [],
+        startDate: new Date('May 4, 2017 08:32:00'),
+        creator: userRef3,
+        members: [userRef3],
+        memberCount: 1,
+    };
+    let communityRef2 = await createCommunity(community2);
+    await updateUserCommunityIDs(userRef3, communityRef2);
+    // await updateUserCommunityIDs(userRef1, communityRef2);
+    // await updatePostCommunityID(postRef2, communityRef2);
+
     // post objects
     const post1 = { // post 1
         postID: 'p1',
@@ -303,7 +343,7 @@ async function initializeDB() {
         content: 'Recently I went to the store in my brand new Tesla cybertruck. I know there are lots of haters out there, so I wanted to make sure my truck was protected. So I parked it so it overlapped with two of those extra-wide handicapped spots.  When I came out of the store with my beef jerky some Karen in a wheelchair was screaming at me.  So tell me prhreddit, was I the jerk?',
         linkFlairID: linkFlairRef1,
         postedBy: userRef2,
-        // communityID: null,
+        communityID: communityRef1,
         postedDate: new Date('August 23, 2024 01:19:00'),
         commentIDs: [commentRef1, commentRef2],
         views: 14,
@@ -313,6 +353,7 @@ async function initializeDB() {
     await updateCommentParentPost(commentRef1, postRef1);
     await updateCommentParentPost(commentRef2, postRef1);
     await updateCommentParentPost(commentRef3, postRef1);
+    await updateCommunityPostIDs(communityRef1, postRef1);
 
     // await updateUserPostIDs(userRef1, postRef1);
     
@@ -322,7 +363,7 @@ async function initializeDB() {
         content: 'Does anyone else remember when they used to show actual historical content on this channel and not just an endless stream of alien encounters, conspiracy theories, and cryptozoology? I do.\n\nBut, I am pretty sure I was abducted last night just as described in that show from last week, "Finding the Alien Within".  Just thought I\'d let you all know.',
         linkFlairID: linkFlairRef3,
         postedBy: userRef3,
-        // communityID: null,
+        communityID: communityRef2,
         postedDate: new Date('September 9, 2024 14:24:00'),
         commentIDs: [commentRef4, commentRef5],
         views: 1023,
@@ -334,39 +375,8 @@ async function initializeDB() {
     await updateCommentParentPost(commentRef5, postRef2);
     await updateCommentParentPost(commentRef6, postRef2);
     await updateCommentParentPost(commentRef7, postRef2);
+    await updateCommunityPostIDs(communityRef2, postRef2);
     // await updateUserPostIDs(userRef1, postRef2);
-    
-    // community objects
-    const community1 = {// community object 1
-        communityID: 'community1',
-        name: 'Am I the Jerk?',
-        description: 'A practical application of the principles of justice.',
-        postIDs: [postRef1],
-        startDate: new Date('August 10, 2014 04:18:00'),
-        creator: userRef2,
-        members: [userRef2],
-        memberCount: 1,
-    };
-    let communityRef1 = await createCommunity(community1);
-    await updateUserCommunityIDs(userRef2, communityRef1);
-    // await updateUserCommunityIDs(userRef1, communityRef1);
-    // await updatePostCommunityID(postRef1, communityRef1);
-
-
-    const community2 = { // community object 2
-        communityID: 'community2',
-        name: 'The History Channel',
-        description: 'A fantastical reimagining of our past and present.',
-        postIDs: [postRef2],
-        startDate: new Date('May 4, 2017 08:32:00'),
-        creator: userRef3,
-        members: [userRef3],
-        memberCount: 1,
-    };
-    let communityRef2 = await createCommunity(community2);
-    await updateUserCommunityIDs(userRef3, communityRef2);
-    // await updateUserCommunityIDs(userRef1, communityRef2);
-    // await updatePostCommunityID(postRef2, communityRef2);
 
     if (db) {
         db.close();

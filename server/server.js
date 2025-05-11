@@ -93,9 +93,10 @@ app.post("/appPage/logout", authenticateJWT, async function(req, res) {
 app.get("/appPage/getUsers", authenticateJWT, async function(req, res){
   console.log("getuser is called");
   const userId = req.userId;
+  // console.log(userId);
   try{
     const admin = await User.findOne({_id: userId});
-
+    // console.log(admin);
     if(!admin){
       return res.status(404).json({message: "no admin found"});
     } 
@@ -113,14 +114,108 @@ app.get("/appPage/getUsers", authenticateJWT, async function(req, res){
 
 })
 
-app.post("/appPage/getUsers", authenticateJWT, async function(req, res){
+app.post("/appPage/deleteUser", authenticateJWT, async function(req, res){
   try{
-    const res = await User.deleteOne({_id: req.userId})
+    console.log("delete user is called")
+    // console.log(req.userId)
+    const admin = await User.findOne({_id: req.userId});
 
+    if (admin.role === "admin"){
+      console.log("admin verified");
+      const deleteUser = await User.findOne({_id: req.body._id});
+      // console.log("deleteUser", deleteUser);
+
+      //update Community:
+      for( const comID of deleteUser.communityIDs ){
+        const community = await Community.findOne({_id: comID});
+        // console.log("communit", community);
+        // if(community.creator.toString() === deleteUser._id.toString()){
+        //   community.creator = null;
+        // }
+        community.memberCount = community.memberCount - 1;
+        community.members = community.members.filter(mem=>mem.toString() !== deleteUser._id.toString());
+        await community.save();
+      }
+
+      //delete Comment:
+      for(const commentID of deleteUser.commentIDs){
+        // console.log("commentID:", commentID);
+        const comment = await Comment.findOne({_id: commentID});
+        // console.log(comment);
+        await deleteComment(comment);
+      }
+
+      //delete POsts:
+      for(const postID of deleteUser.postIDs){
+        const post = await Post.findOne({_id: postID});
+        await deletePost(post);
+      }
+
+      await User.deleteOne({_id: deleteUser._id});
+      
+      admin.userIDs = admin.userIDs.filter(id => id.toString() !== deleteUser._id.toString());
+      await admin.save();
+      console.log("end!!!");
+
+      return res.status(200).json({message: "User deleted"})
+    }else 
+
+    return res.status(500).json({message: "Not admin"});
+   
   }catch(e){
+    console.log(e);
     return res.status(500).json({message: "unable to delete user."});
   }
 })
+
+//delete Post call.
+async function deletePost(post){
+  // console.log("post:", post);
+
+  //update Community:
+  // console.log("post.communityID:",post.communityID )
+  const community = await Community.findOne({_id: post.communityID});
+  console.log(community);
+  community.postIDs = community.postIDs.filter(id => id.toString() !== post._id.toString());
+  await community.save(); 
+
+  //delete comment
+  for(const commentID of post.commentIDs){
+    const comment = await Comment.findOne({_id: commentID});
+    await deleteComment(comment);
+  }
+
+
+  await Post.deleteOne({_id: post._id});
+}
+
+//delete Comment:
+async function deleteComment(comment){
+  if (!comment) {
+    return;
+  }
+
+  //updatePost:
+  if(comment.parentPost){
+    const parentPost = await Post.findOne({_id: comment.parentPost});
+    parentPost.commentIDs = parentPost.commentIDs.filter(id => id.toString() !== comment._id.toString());
+    await parentPost.save();
+  }
+
+  //update creator: 
+  const creator = await User.findOne({_id: comment.commentedBy});
+  creator.commentIDs = creator.commentIDs.filter(id => id.toString() !== comment._id.toString());
+  await creator.save();
+
+  //delete Comment:
+  for(const commentID of comment.commentIDs){
+    const comment = await Comment.findOne({_id: commentID});
+    await deleteComment(comment);
+  }
+
+  await Comment.deleteOne({_id: comment._id});
+
+}
 
 app.post("/createPost", authenticateJWT, async function(req, res) {
 

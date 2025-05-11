@@ -20,11 +20,11 @@ const PostSchema = new Schema({
     ref: 'User',
     required: true
   },
-  // communityID: {
-  //   type: Schema.Types.ObjectId,
-  //   ref: 'Community',
-  //   required: true
-  // },
+  communityID: {
+    type: Schema.Types.ObjectId,
+    ref: 'Community',
+    required: true
+  },
   postedDate: {
     type: Date,
     default: Date.now
