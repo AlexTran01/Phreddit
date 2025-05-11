@@ -70,12 +70,19 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
         setViewUser(null);
     }
 
+    function handleLogoClick(){
+        if(user){
+            handleLogOut();
+        }
+        else 
+            navigate("/");
+    }
    
     return (
         <>
         <div id = "banner">
             <div className="banner-left">
-                <a id="site-title" onClick={handleLogOut}>phreddit</a>
+                <p id="site-title"  onClick={handleLogoClick}>phreddit</p>
             </div>
             
             <ToastContainer pauseOnHover={false} autoClose={2000} position="top-right"/>
@@ -93,7 +100,7 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
             <div className="banner-right">
                 {user ? (<>
                             <button id={buttonId} onClick={handleClick}>Create Post</button>
-                            <button id="log-out-button" onClick={handleLogOut}>Log out</button>
+                            <button id="log-out-button" onClick={handleLogoClick}>Log out</button>
                             <button className='button' id={profileButtonID} onClick={handleProfileClick}>{user.firstName}</button>
                         </>)
                       : (<>

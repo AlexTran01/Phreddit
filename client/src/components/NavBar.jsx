@@ -15,9 +15,9 @@ export default function NavBar({
     let notUserCommunities = null;
   
     if(user){
-        console.log("user.communityIDs:",user.communityIDs)
+        // console.log("user.communityIDs:",user.communityIDs)
         userCommunities = communities.filter(com => user.communityIDs.includes(com._id.toString()));
-        console.log("user Communities:",userCommunities)
+        // console.log("user Communities:",userCommunities)
         notUserCommunities = communities.filter(com => !(user.communityIDs.includes(com._id.toString())))
         
     }

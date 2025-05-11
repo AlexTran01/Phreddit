@@ -185,7 +185,6 @@ async function deletePost(post){
     await deleteComment(comment);
   }
 
-
   await Post.deleteOne({_id: post._id});
 }
 

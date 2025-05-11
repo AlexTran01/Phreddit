@@ -1,22 +1,40 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import '../stylesheets/new-post.css';
 import axios from 'axios';
 import { checkLinkFormat } from '../utils/checkLinkFormat';
 
-export default function NewPostPage({ communities, linkFlairs, onDone}){
+export default function NewPostPage({ communities, linkFlairs, onDone, postID, posts}){
     const [community, setCommunity] = useState('');
     const [title, setTitle] = useState('');
     const [flair, setFlair] = useState('');
     const [content, setContent] = useState('');
-    const [username, setUsername] = useState('');
+    // const [username, setUsername] = useState('');
     const [errors, setErrors] = useState({});
+
+    console.log("postID:" ,postID)
+
+    useEffect(() => {
+        if (postID) {
+            const currentPost = posts.find(p => p._id.toString() === postID.toString());
+            if (currentPost) {
+                let lFContent = null;
+                if(currentPost.linkFlairID){
+                    lFContent = linkFlairs.find(l => l._id.toString() === currentPost.linkFlairID.toString()).content
+                }
+                setTitle(currentPost.title);
+                setContent(currentPost.content);
+                setCommunity(currentPost.communityID);
+                setFlair(lFContent || '');
+            }
+        }
+    }, [postID, posts]);
+    
 
     const validate = () => {
         const e ={};
         if(!community) e.community = 'Required';
         if(!title.trim()) e.title = 'Required';
         if(!content.trim()) e.content = 'Required';
-        if(!username.trim()) e.username = 'Required';
         return e;
     }
 
@@ -32,16 +50,8 @@ export default function NewPostPage({ communities, linkFlairs, onDone}){
             return;
         }
 
-        console.log(community)
-
-        const newPost = {
-            communityID: community,
-            title: title, 
-            content: content, 
-            postedBy: username,
-            postedDate: new Date(),
-            linkFlairID: undefined,
-        };
+        if(postID)
+            return handleEditPost();
 
       try{
         const res = await axios.post("http://localhost:8000/createPost", 
@@ -67,6 +77,10 @@ export default function NewPostPage({ communities, linkFlairs, onDone}){
 
         onDone();
       };
+
+    function handleEditPost(){
+        // call to backend
+    }
 
     return (
         <div className="new-post-page">
@@ -128,7 +142,7 @@ export default function NewPostPage({ communities, linkFlairs, onDone}){
             {errors.content && <div className="error">{errors.content}</div>}
 
             
-            <div style={{display: 'flex'}}>
+            {/* <div style={{display: 'flex'}}>
                 <label>Creator:</label>
                 <p className='star'>*</p>
             </div>
@@ -138,7 +152,7 @@ export default function NewPostPage({ communities, linkFlairs, onDone}){
                 value={username} 
                 onChange={e => setUsername(e.target.value)}
             />
-            {errors.username && <div className="error">{errors.username}</div>}
+            {errors.username && <div className="error">{errors.username}</div>} */}
 
             <button className="submit-post-btn" onClick={handleSubmit}>Submit Post</button>
         </div>

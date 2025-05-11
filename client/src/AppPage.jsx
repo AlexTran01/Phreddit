@@ -62,6 +62,9 @@ function AppPage() {
 
   useEffect(() => {
     async function fetchData() {
+      // setPostID(null);
+      // setCommunityID(null);
+      // setCommentID(null);
       await renewData();
       await renewUserData();
     }
@@ -173,6 +176,7 @@ function AppPage() {
           <NewPostPage
             communities = {communities}
             linkFlairs={linkFlairs}
+            posts={posts}
             onDone={async (createdPost) => {
               try {
                 await renewData();
