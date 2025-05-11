@@ -2,7 +2,17 @@ import timeSince from "../utils/timeSince";
 import { CommentSection } from "./CommentSection";
 import { extractLink } from "../utils/extractLink";
 
-export function PostPage({post, communities, linkFlairs, comments, setCurrentView, setCommentPost, setComment}){
+export function PostPage({
+    post, 
+    communities, 
+    linkFlairs, 
+    comments, 
+    setCurrentView, 
+    setCommentPost, 
+    setComment,
+    isGuest = false,
+    user
+}){
 
     console.log("post id:", post._id);
     console.log("communities", communities);
@@ -91,13 +101,34 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
                     }
                 } 
             )}</div>
-            <div className="content-header-6th-line">Views: {post.views} | Comments: {cmtCount(post.commentIDs)}</div>
+            <div className="content-header-6th-line">
+                Views: {post.views} 
+                {` | Comments : ${cmtCount(post.commentIDs)}`}
+                {` | Votes: ${ (post.positiveVoteCount||0) - (post.negativeVoteCount||0) }`}
+            </div>
+            {isGuest ? (
+                <div className="vote-controls">
+                    <span>Vote: </span>
+                    <button className="vote-guest-view" disabled>▲</button>
+                    <button className="vote-guest-view" disabled>▼</button>
+                </div>
+            ) : (
+                <div className="vote-controls">
+                    <span>Vote: </span>
+                    <button className="vote-btn">▲</button>
+                    <button className="vote-btn">▼</button>
+                </div>
+            )}
             <div className="content-header-7th-line">
-                <button 
-                    className="button comment-button" 
-                    onClick={()=>commentClick(post)} 
-                    >Add a comment
-                </button>
+                {isGuest ? (
+                    <button className="btn-guest-view" disabled>
+                        Add a comment
+                    </button>
+                ) : (
+                    <button className="button comment-button" onClick={() => commentClick(post)}>
+                        Add a comment
+                    </button>
+                )}
             </div>
         </div>
 
@@ -108,7 +139,9 @@ export function PostPage({post, communities, linkFlairs, comments, setCurrentVie
         setCurrentView={setCurrentView} 
         setComment={setComment}
         CmtSort={CmtSort}
-        getCmtArray={getCmtArray}/>
+        getCmtArray={getCmtArray}
+        user={user}
+        />
 
         </>
         

@@ -225,6 +225,8 @@ function AppPage() {
             setCurrentView={setCurrentView}
             setCommentPost={setCommentPost}
             setComment={setComment}
+            isGuest={user == null}
+            user={user}
             >
           </PostPage>
         )}
@@ -253,6 +255,7 @@ function AppPage() {
           setCurrentView ={setCurrentView} 
           setCurrentCommunityId ={setCurrentCommunityId}
           communityID={communityID}
+          user={user}
           onCreate={async ()=>{ await renewData(); await renewUserData(); setCurrentView("community")}}
           />
         )}
