@@ -237,7 +237,7 @@ app.post("/createPost", authenticateJWT, async function(req, res) {
   const { postInfo, linkFlairContent } = req.body;
   const userId = req.userId;
 
-  console.log("⏺️  Received /createPost body:", req.body);
+  console.log("Received /createPost body:", req.body);
 
   try {
     let flairDoc = null;
