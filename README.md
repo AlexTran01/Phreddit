@@ -4,19 +4,67 @@
 Add design docs in *images/*
 
 ## Instructions to setup and run project
-Clearly explain the steps required to install and configure necessary packages,
-for both the server and the client, and the sequence of steps required to get
-your application running.
 
-install react-router-dom: npm install react-router-dom inclient
-install navigate in client. 
-intstall dotenv  in server
-create JWT_SECRET using: node -e node -e "console.log(require('crypto').randomBytes(64).toString('hex'))". then put them in the env file
+### Clone Repository
 
-In the sections below, list and describe each contribution briefly.
+```bash
+git clone https://github.com/ckane-sbu-s25-cse316/project-s25-ethan-alex-final-destination.git
+cd project-s25-ethan-alex-final-destination
+```
+
+### Setup & Run
+
+### Server
+```bash
+cd server
+``` 
+```bash
+npm install
+```
+```bash
+npm install dotenv
+```
+    
+### Create a .env file in server/:
+```    
+PORT=4000
+MONGODB_URI=mongodb://127.0.0.1:27017/phreddit
+JWT_SECRET=<YOUR_GENERATED_SECRET>
+```
+
+5. Start the server:
+```bash
+nodemon server.js
+```
+
+### Client
+```bash
+cd ../client
+```
+```bash
+npm install
+```
+```bash
+npm install react-router-dom react-toastify
+```
+```bash
+npm start
+```
+
+### Initializaiton Database
+Initialize data by running:
+```bash
+nodemon init.js mongodb://127.0.0.1:27017/phreddit
+```
+
++App will open at http://localhost:3000
 
 ## Team Member 1 Contribution
-<Team Member 1 Name>
+Alex Tran 
++Implemented use-cases: 1, 2, 3, 8, 9, 10, 15, 18, 19
++Designed UML diagrams, data models
 
 ## Team Member 2 Contribution
-<Team Member 2 Name>
+Minh Tri Do 
++Implemented use-cases: 4, 5, 6, 7, 11, 12, 13, 14, 17
++Coding and checking Exception Case
