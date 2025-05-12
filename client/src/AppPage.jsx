@@ -43,35 +43,6 @@ function AppPage() {
   const [comment, setComment] = useState(null);
   const [searchPosts,setSearchPosts] = useState([]);
   
-<<<<<<< HEAD
-  useEffect(() => {
-
-    //get data
-    axios.get('http://localhost:8000/appPage/home')
-    .then(res => {
-      if(res.data){
-        setPosts(res.data.posts);
-        setComments(res.data.comments);
-        setLinkFlairs(res.data.linkFlairs);
-        setCommunities(res.data.communities);
-        setUsers(res.data.users);
-        console.log("general data is obtained")
-      }
-    })
-    .catch(err => {console.log(err);});
-
-    //get user
-    axios.get('http://localhost:8000/appPage/me', {withCredentials:true})
-    .then(res => {console.log(res.data);setUser(res.data)})
-    .catch(err => console.log(err))
-
-  },[]);
-
-  useEffect(() => {
-    async function fetchData() {
-      await renewData();
-      await renewUserData();
-=======
 
   useEffect(() => {
     (async () => {
@@ -89,7 +60,6 @@ function AppPage() {
         const status = err.response?.status;
         if (status === 401 || status === 403) return;
         setError("Failed to load initial data.");
->>>>>>> c5d5458f4a633b20c809b36e05158c488365f2ae
     }
   })();
     

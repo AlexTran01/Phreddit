@@ -50,14 +50,6 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
         setCurrentView("search-page");
     }
 
-<<<<<<< HEAD
-    async function handleLogOut() {
-        try{
-            await axios.post("http://localhost:8000/appPage/logout",{}, {withCredentials: true});
-            setCurrentView("home");
-            setUser(null);
-            navigate("/",{state: { toastMessage: "Logout successful"}});
-=======
     const safeLogout = withErrorHandling(
         async () => {
             await axios.post(
@@ -72,7 +64,6 @@ export default function Banner({currentView, setCurrentView, searchValue, setSea
     setError,
     'Unable to log out. Please try again.'
   );
->>>>>>> c5d5458f4a633b20c809b36e05158c488365f2ae
 
     function handleClick() {
         if (currentView === 'create-post') return;
