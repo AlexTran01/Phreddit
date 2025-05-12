@@ -45,7 +45,7 @@ export function CreateCommunityPage({communities, setCommunities, setCurrentView
         //   setCommunityID(null);
           setCurrentCommunityId(res.data._id);
         } catch (e) {
-          console.log("Unable to create/update community", e);
+          window.alert("Unable to create/update community");
           toast.error(e.response?.data?.error);
         }
     }
@@ -61,7 +61,7 @@ export function CreateCommunityPage({communities, setCommunities, setCurrentView
           setCurrentCommunityId(null);
           setCurrentView("profile");
         } catch (e) {
-          console.log("Failed to delete community:", e);
+          window.alert("Failed to delete community:");
           toast.error("Failed to delete community.");
         }
       }

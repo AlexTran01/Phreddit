@@ -14,8 +14,14 @@ import { CommentPage } from './components/CommentPage.jsx';
 import { CreateCommunityPage } from './components/CreateCommunityPage.jsx';
 import NewPostPage from './components/NewPostPage.jsx';
 import ProfilePage from './components/ProfilePage.jsx';
+import { withErrorHandling } from './utils/errorHelpers';
+import { useLocation } from "react-router-dom";
 
 function AppPage() {
+
+  const { state } = useLocation();
+  const isUser = state?.isUser ?? true;  
+  const [error, setError] = useState(null);
 
   const [user, setUser] = useState(null);
   const [viewUser, setViewUser] = useState(null);
@@ -37,41 +43,66 @@ function AppPage() {
   const [comment, setComment] = useState(null);
   const [searchPosts,setSearchPosts] = useState([]);
   
-  useEffect(() => {
-
-    //get data
-    axios.get('http://localhost:8000/appPage/home')
-    .then(res => {
-      // console.log(res.data);
-      if(res.data){
-        setPosts(res.data.posts);
-        setComments(res.data.comments);
-        setLinkFlairs(res.data.linkFlairs);
-        setCommunities(res.data.communities);
-        setUsers(res.data.users);
-        // console.log(res.data.users);
-        console.log("general data is obtained")
-      }
-    })
-    .catch(err => {console.log(err);});
-
-    //get user
-    axios.get('http://localhost:8000/appPage/me', {withCredentials:true})
-    .then(res => {console.log(res.data);setUser(res.data)})
-    .catch(err => console.log(err))
-
-  },[]);
 
   useEffect(() => {
-    async function fetchData() {
-      // setPostID(null);
-      // setCommunityID(null);
-      // setCommentID(null);
-      await renewData();
-      await renewUserData();
+    (async () => {
+      try {
+        const { data } = await axios.get(
+          "http://localhost:8000/appPage/home",
+          { withCredentials: true }
+        );
+        setPosts(data.posts);
+        setComments(data.comments);
+        setLinkFlairs(data.linkFlairs);
+        setCommunities(data.communities);
+        setUsers(data.users);
+      } catch (err) {
+        const status = err.response?.status;
+        if (status === 401 || status === 403) return;
+        setError("Failed to load initial data.");
     }
-    fetchData();
-  }, [currentView]);
+  })();
+    
+  if (isUser) {
+    (async () => {
+      try {
+        const { data } = await axios.get(
+          "http://localhost:8000/appPage/me",
+          { withCredentials: true }
+        );
+        setUser(data);
+      } catch (err) {
+        const status = err.response?.status;
+        if (status === 401 || status === 403) {
+          setUser(null);
+        } else {
+          setError("Failed to load your profile.");
+        }
+      }
+    })();
+  } else {
+    setUser(null);
+  }
+}, []);
+
+  useEffect(() => {
+    safeRenewData();
+    if (isUser) {
+    safeRenewUserData();
+  }
+}, [currentView]);
+
+  if (error) {
+    return (
+      <div style={{ padding: '2rem', textAlign: 'center' }}>
+        <h1>Oops!!</h1>
+        <p>{error}</p>
+        <button onClick={() => (window.location.href = '/')}>
+          Back to Welcome
+        </button>
+      </div>
+    );
+  }
 
   async function renewData(){
     try{
@@ -131,7 +162,29 @@ function AppPage() {
     setPostID(null);
   }
   
-  // console.log(user);
+  const safeRenewData = withErrorHandling(
+    renewData,
+    setError,
+    'Unable to reload data. Please try again.'
+  );
+
+  const safeRenewUserData = withErrorHandling(
+    renewUserData,
+    setError,
+    'Unable to reload your profile. Please sign in again.'
+  );
+
+  const safeOnPostClick = withErrorHandling(
+    onPostClick,
+    setError,
+    'Could not open post. Please try again.'
+  );
+
+  const safeReturnToHome = withErrorHandling(
+    returnToHome,
+    setError,
+    'Could not return home. Please retry.'
+  );
 
   return (
     <>
@@ -147,6 +200,7 @@ function AppPage() {
         setUser={setUser}
         renewData={renewData}
         setViewUser={setViewUser}
+        setError={setError}
       />
 
       <div className="content-wrapper">
@@ -158,6 +212,7 @@ function AppPage() {
           onHomeClick={returnToHome}
           onCreateCommunityClick={() => setCurrentView('create-community')}
           onCommunityClick={_id => {setCurrentCommunityId(_id);console.log("communityId:", _id); setCurrentView('community'); }}
+          setError={setError}
         />
         <main id="main-content">
         
@@ -171,6 +226,7 @@ function AppPage() {
             onPostClick={pID => onPostClick(pID)}
             user = {user}
             users={users}
+            setError={setError}
           />
         }
 
@@ -191,6 +247,7 @@ function AppPage() {
             postID={postID}
             setCurrentView={setCurrentView}
             user={user}
+            setError={setError}
           />
         )}
 
@@ -206,6 +263,7 @@ function AppPage() {
             renewData={renewData}
             users={users}
             setCurrentView={setCurrentView}
+            setError={setError}
           />
         )}
 
@@ -222,6 +280,7 @@ function AppPage() {
             sortedPosts={searchPosts}
             userCommunityIds={userCommunityIds}
             users = {users}
+            setError={setError}
           />
         )}
 
@@ -238,6 +297,7 @@ function AppPage() {
             users={users}
             isGuest={user == null}
             user={user}
+            setError={setError}
             >
           </PostPage>
         )}
@@ -264,6 +324,7 @@ function AppPage() {
             commentID={commentID}
             setPostID={setPostID}
             setCommentID={setCommentID}
+            setError={setError}
             />
         )}
 
@@ -282,6 +343,7 @@ function AppPage() {
             setCommunityID(null);
           }}
           user={user}
+          setError={setError}
           />
         )}
 

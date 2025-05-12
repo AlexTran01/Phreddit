@@ -65,7 +65,7 @@ export default function WelcomePage(){
                 <p>Don't have an account?</p>
                 <div className="button-container">
                     <button className="sub-button" onClick={()=>navigate("/signup")}> Sign Up </button>
-                    <button className="sub-button" onClick={()=>navigate("/apppage")}> Use as Guest </button>
+                    <button className="sub-button" onClick={()=>navigate("/apppage", { state: { isUser: false } })}> Use as Guest </button>
                 </div>
             </div>
            

@@ -1,5 +1,6 @@
 import React, { use } from 'react';
 import '../stylesheets/navbar.css'
+import { withErrorHandling } from '../utils/errorHelpers';
 
 export default function NavBar({
   communities,
@@ -8,16 +9,33 @@ export default function NavBar({
   onHomeClick,
   onCreateCommunityClick,
   onCommunityClick,
-  user
+  user,
+  setError
 }) {
-    // console.log("user in navBar: ", user);
+
+    const safeHome = withErrorHandling(
+        () => onHomeClick(),
+        setError,
+        'Navigation failed. Please try again.'
+    );
+
+    const safeCreate = withErrorHandling(
+        () => onCreateCommunityClick(),
+        setError,
+        'Could not open community creator.'
+    );
+
+    const safeCommunity = withErrorHandling(
+        id => onCommunityClick(id),
+        setError,
+        'Could not load that community.'
+    );
+
     let userCommunities = null;
     let notUserCommunities = null;
   
     if(user){
-        // console.log("user.communityIDs:",user.communityIDs)
         userCommunities = communities.filter(com => user.communityIDs.includes(com._id.toString()));
-        // console.log("user Communities:",userCommunities)
         notUserCommunities = communities.filter(com => !(user.communityIDs.includes(com._id.toString())))
         
     }
@@ -29,7 +47,7 @@ export default function NavBar({
                 id="home-link"
                 // href="/"
                 style={{ backgroundColor: currentView === 'home' ? '#ff4500' : '' }}
-                onClick={e => {e.preventDefault(); onHomeClick();}}
+                onClick={e => {e.preventDefault(); safeHome();}}
                 >
                     Home
                 </a>
@@ -40,7 +58,7 @@ export default function NavBar({
             {user ?  (<button 
                         id="create-community-btn"
                         style={{ backgroundColor: currentView === 'create-community' ? '#ff4500' : '' }}
-                        onClick={onCreateCommunityClick}
+                        onClick={e => { e.preventDefault(); safeCreate(); }}
                         >Create Community
                     </button>)
             
@@ -60,7 +78,7 @@ export default function NavBar({
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
+                            onClick={e => {e.preventDefault(); safeCommunity(comm._id);}}
                             >
                                 {comm.name}
                             </button>
@@ -80,7 +98,7 @@ export default function NavBar({
                                             ? '#888888'
                                             : ''
                                     }}
-                                    onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
+                                    onClick={e => {e.preventDefault(); safeCommunity(comm._id);}}
                                     >
                                         {comm.name}
                                     </button>
@@ -100,7 +118,7 @@ export default function NavBar({
                                     ? '#888888'
                                     : ''
                             }}
-                            onClick={e => {e.preventDefault(); onCommunityClick(comm._id);}}
+                            onClick={e => {e.preventDefault(); safeCommunity(comm._id);}}
                             >
                                 {comm.name}
                             </button>
