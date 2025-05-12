@@ -72,6 +72,7 @@ function createUser(userObj){
         firstName: userObj.firstName,
         lastName: userObj.lastName,
         username: userObj.username,
+        firstAndLast: userObj.firstAndLast,
         passwordHash: userObj.passwordHash,
         role: userObj.role,
         karma: userObj.karma,
@@ -175,9 +176,10 @@ async function initializeDB() {
     //pass of admin: 1
     const hashPass1 = await bcrypt.hash("1", 10);
     const user1 = {
-        firstName: "ad",
-        lastName: "ad",
+        firstName: "admin",
+        lastName: "admin",
         username: "main@gmail.com",
+        firstAndLast: "adminadmin",
         passwordHash: hashPass1,
         role: "admin",
         karma: 1000,
@@ -191,6 +193,7 @@ async function initializeDB() {
     const user2 = {
         firstName: "tri",
         lastName: "do",
+        firstAndLast:"trido",
         username: "tri@gmail.com",
         passwordHash: hashPass2,
         role: "user",
@@ -205,6 +208,7 @@ async function initializeDB() {
      const user3 = {
          firstName: "alex",
          lastName: "tran",
+         firstAndLast:"alextran",
          username: "alex@gmail.com",
          passwordHash: hashPass3,
          role: "user",

@@ -130,10 +130,7 @@ app.post("/appPage/deleteUser", authenticateJWT, async function(req, res){
       //update Community:
       for( const comID of deleteUser.communityIDs ){
         const community = await Community.findOne({_id: comID});
-        // console.log("communit", community);
-        // if(community.creator.toString() === deleteUser._id.toString()){
-        //   community.creator = null;
-        // }
+
         community.memberCount = community.memberCount - 1;
         community.members = community.members.filter(mem=>mem.toString() !== deleteUser._id.toString());
         await community.save();
@@ -148,6 +145,7 @@ app.post("/appPage/deleteUser", authenticateJWT, async function(req, res){
       }
 
       //delete POsts:
+      console.log('DELETEUSER',deleteUser);
       for(const postID of deleteUser.postIDs){
         const post = await Post.findOne({_id: postID});
         await deletePost(post);
@@ -174,8 +172,9 @@ app.post("/appPage/deletePost", authenticateJWT, async function(req,res){
   console.log("deletePost called");
   try{
     const post = req.body.post;
-    console.log(post);
-    await deletePost(post);
+    const postRef = await Post.findOne({_id: post._id})
+    // console.log("ostRef);
+    await deletePost(postRef);
     return res.status(200).json({message: "post deleted"});
 
   }catch(e){
@@ -187,6 +186,7 @@ app.post("/appPage/deletePost", authenticateJWT, async function(req,res){
 
 //delete Post call.
 async function deletePost(post){
+  if (!post) return;
   console.log("post:", post);
 
   //update Community:
@@ -599,6 +599,7 @@ app.post("/signup", async (req, res) => {
       firstName: firstName,
       lastName: lastName,
       username: username,
+      firstAndLast: firstName.toLowerCase()+lastName.toLowerCase(),
       passwordHash: passwordHash,
     });
 
@@ -613,7 +614,7 @@ app.post("/signup", async (req, res) => {
   }  catch (err) {
     console.error("Signup error:", err);
     if (err.code === 11000) {
-      return res.status(409).json({ error: "Email already in use." });
+      return res.status(409).json({ error: "credentials already in use." });
     }
 
     return res.status(500).json({ error: err.message });
@@ -628,7 +629,6 @@ app.post('/login', async (req, res) => {
     if (!username || !password) {
       return res.status(400).json({ error: 'Username and password required.' });
     }
-
 
     const user = await User.findOne({ username });
     // console.log(user);

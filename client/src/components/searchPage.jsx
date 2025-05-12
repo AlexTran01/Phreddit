@@ -22,7 +22,7 @@ export function SearchPage({keyWord, posts, comments, communities, linkFlairs, o
 
             <div id = "post-list">
                 {sortedPosts.length === 0 && (
-                    <img src="../image/something_went_wrong.jpg" alt="something went wrong" />
+                    <p>Nothing is found here </p>
                 )}
 
                 {sortedPosts.length !== 0 && (

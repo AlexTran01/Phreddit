@@ -3,6 +3,24 @@
 
 Add design docs in *images/*
 
+<div style="display:flex; gap:1rem; flex-wrap:wrap; justify-content:center;">
+  <img
+    src="images/Class.png"
+    alt="Class diagram"
+    style="width:330px; height:auto;"
+  />
+  <img
+    src="images/sequenceDiagram.png"
+    alt="sequence Diagram"
+    style="width:330px; height:auto;"
+  />
+  <img
+    src="images/stateDiagram.png"
+    alt="State diagram"
+    style="width:330px; height:auto;"
+  />
+</div>
+
 ## Instructions to setup and run project
 
 ### Clone Repository
@@ -54,7 +72,7 @@ npm start
 ### Initializaiton Database
 Initialize data by running:
 ```bash
-nodemon init.js mongodb://127.0.0.1:27017/phreddit
+node init.js mongodb://127.0.0.1:27017/phreddit
 ```
 
 +App will open at http://localhost:3000
